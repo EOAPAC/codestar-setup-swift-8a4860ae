@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteCTA } from "@/components/site-cta";
-import { ENTRY_FEE_LABEL } from "@/content/entry-fees";
+import { ENTRY_FEE_AMOUNT } from "@/content/entry-fees";
 
 import { Mail, ArrowRight, Sparkles } from "lucide-react";
 
@@ -86,16 +86,16 @@ function FAQPage() {
                     What are the Entrepreneur Awards?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    A recognition programme for founders and entrepreneurs, with award categories for the business as a whole and for specific achievements. See all categories on the <Link to="/categories" className="font-medium text-primary hover:underline">Categories page</Link>.
+                    A recognition programme for founders and entrepreneurs, with a category for each kind of result: Business Growth, Innovation, Business Turnaround, Workplace, Social or Environmental Impact, and New Business.
                   </AccordionContent>
                 </AccordionItem>
 
                 <AccordionItem value="q-cost" id="q-cost" className="scroll-mt-24">
                   <AccordionTrigger className="text-left text-base font-medium">
-                    What does it cost in total?
+                    What does it cost to enter?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    US${ENTRY_FEE_LABEL} for each category you enter, paid once when you submit. Emerging Founder is free for businesses in their first three years. There is no separate shortlist fee. Later offers are optional and are not required to win. The winner badge, graphics and award statement are included at no extra cost and remain yours permanently.
+                    US${ENTRY_FEE_AMOUNT} for each category you enter, paid once at the end of the entry form. New Business is free if you're eligible. The fee covers review and administration. There is no shortlist fee, nothing recurring, and paying does not guarantee selection. The Winner's Feature and the Award Package are optional extras for winners and are not needed to win.
                   </AccordionContent>
                 </AccordionItem>
 
@@ -105,16 +105,7 @@ function FAQPage() {
                     Who can enter?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    Any founder or entrepreneur can enter. Some categories have their own requirements, such as years of trading or team size, listed on the Categories page. Emerging Founder is for businesses that began trading in the last three years and already have paying customers.
-                  </AccordionContent>
-                </AccordionItem>
-
-                <AccordionItem value="q3" id="q3" className="scroll-mt-24">
-                  <AccordionTrigger className="text-left text-base font-medium">
-                    Is there a cost to enter?
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">
-                    Yes, US${ENTRY_FEE_LABEL} for each paid category, paid once after you submit the form. Emerging Founder is free. Fees cover review and administration, and there is no separate shortlist fee. A fee does not purchase an award, and entering does not guarantee selection.
+                    Any founder or entrepreneur can enter. Three categories have their own requirements: Business Growth needs at least two years of trading, Workplace needs five or more staff, and New Business is for businesses that started trading in the last three years and have paying customers.
                   </AccordionContent>
                 </AccordionItem>
 
@@ -123,7 +114,7 @@ function FAQPage() {
                     How do I enter?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    Choose your categories and complete the online entry form with your details and your story. Then pay for any paid categories on the next page.
+                    Fill in the entry form in four steps: your details, your categories, your achievement, then review and pay. It takes about five minutes.
                   </AccordionContent>
                 </AccordionItem>
 
@@ -141,25 +132,16 @@ function FAQPage() {
                     Which category should I choose?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    Choose Entrepreneur of Distinction for the business as a whole. If one achievement stands out, choose the category that recognises it. See the <Link to="/categories" className="font-medium text-primary hover:underline">Categories page</Link>.
+                    The one that recognises your strongest result. That result is your standout achievement in the form, so pick the category that fits it best. See the <Link to="/categories" className="font-medium text-primary hover:underline">Categories page</Link>.
                   </AccordionContent>
                 </AccordionItem>
 
                 <AccordionItem value="q5" id="q5" className="scroll-mt-24">
                   <AccordionTrigger className="text-left text-base font-medium">
-                    What are the judging criteria?
+                    How is my entry judged?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    Every category is judged on the same three criteria: originality, traction and a standout achievement. See our <Link to="/criteria" className="font-medium text-primary hover:underline">Criteria page</Link> for the full breakdown.
-                  </AccordionContent>
-                </AccordionItem>
-
-                <AccordionItem value="q6" id="q6" className="scroll-mt-24">
-                  <AccordionTrigger className="text-left text-base font-medium">
-                    How are winners chosen?
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">
-                    Every entry is screened, then assessed by our review panel in each category entered, against the same criteria.
+                    Every category uses the same three criteria, weighted equally: originality, traction and a standout achievement. Each entry is screened, then scored by a panel of founders and operators in every category you entered. You get a decision within five business days, either way, with the reason. See the <Link to="/criteria" className="font-medium text-primary hover:underline">Criteria page</Link> for the full breakdown.
                   </AccordionContent>
                 </AccordionItem>
 
@@ -181,7 +163,7 @@ function FAQPage() {
                   </AccordionContent>
                 </AccordionItem>
 
-                <AccordionItem value="q8" id="q8" className="scroll-mt-24">
+                <AccordionItem value="q8" id="q8" className="scroll-mt-24 border-b-0">
                   <AccordionTrigger className="text-left text-base font-medium">
                     Is there a deadline?
                   </AccordionTrigger>
@@ -190,18 +172,6 @@ function FAQPage() {
                   </AccordionContent>
                 </AccordionItem>
 
-                <AccordionItem value="q9" id="q9" className="scroll-mt-24 border-b-0">
-                  <AccordionTrigger className="text-left text-base font-medium">
-                    How can I get in touch?
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">
-                    Reach us anytime through our{" "}
-                    <a href="/#contact" className="font-medium text-primary hover:underline">
-                      contact page
-                    </a>
-                    . We reply within one business day.
-                  </AccordionContent>
-                </AccordionItem>
               </Accordion>
             </Card>
 
