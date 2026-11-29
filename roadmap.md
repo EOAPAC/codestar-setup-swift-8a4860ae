@@ -2,7 +2,7 @@
 
 ## Current
 - [x] Swap homepage presentations; desktop and phone sections, images, sizing, indexing and entry links verified; 26 form tests pass.
-- [ ] Confirm which entry form becomes official before publishing; awaiting the user's choice, with the real entry form preserved at / meanwhile.
+- [x] Confirm the real entry form remains official at /; real test submission accepted and payment summary/checkout link verified without charging; 26 tests pass.
 - [x] Move homepage v2 criteria into the four-step section; laptop anchor, phone columns, entry link and unchanged unrelated sections/live homepage verified at 1366px and 390px.
 - [x] Apply laptop-only section and form sizing, paired profile/industry fields, desktop sticky total and short descriptions; first-screen and live-homepage baselines preserved, seven viewport journeys and 11 tests pass.
 - [x] Compact /homepage-v2 sizing, polish its navy section, and apply the specified test-form spacing, descriptions and sticky footer; 11 tests, paid/free laptop and phone journeys, six viewport sizing checks and unchanged live homepage verified.
