@@ -174,10 +174,7 @@
   .homepage-v2-compact main section h2 { margin-top: 0; }
   .homepage-v2-compact #how-it-works > div > div { max-width: none; }
   .homepage-v2-compact .homepage-v2-win-worth > div > div:last-child,
-  .homepage-v2-compact #how-it-works ol,
-  .homepage-v2-compact #criteria > div > div:not(:first-child) { margin-top: 40px; }
-  .homepage-v2-compact #criteria .space-y-6 { display: grid; gap: 12px; }
-  .homepage-v2-compact #criteria .space-y-6 > div { margin: 0; padding: 20px 24px; }
+  .homepage-v2-compact #how-it-works ol { margin-top: 40px; }
   .homepage-v2-compact main section h3,
   .homepage-v2-compact main section dt:not(.award-number dt) { font-size: 18px; font-weight: 600; }
   .homepage-v2-compact main section p:not(h2 + p):not(.test-entry p):not(.homepage-v2-press-label):not(.homepage-v2-hero-inner p),
@@ -274,9 +271,6 @@
   .homepage-v2-compact main section h2::before { margin-bottom: 14px; }
   .homepage-v2-compact main section h3 { font-size: 17px; }
   .homepage-v2-compact main section:has(figure) .text-\[17px\] { font-size: 16px; }
-  .homepage-v2-compact #criteria .space-y-6 { gap: 16px; }
-  .homepage-v2-compact #criteria .space-y-6 > div { padding: 24px; }
-  .homepage-v2-compact #criteria > div > div:last-child { margin-top: 40px; }
   .homepage-v2-compact .homepage-v2-win-worth > div > div:last-child { margin-top: 36px; }
   .homepage-v2-compact main section:has(> div > div > h2 + .text-white\/60) p { color: var(--comparison-slate); }
 
@@ -304,4 +298,42 @@
   .homepage-v2-compact .test-entry-title { font-size: 13px; margin-top: 6px; }
   .homepage-v2-compact .test-entry-band { font-size: 12px; padding: 10px 28px; }
   .homepage-v2-compact .test-entry-question-section .test-entry-fields { padding-inline: 0; }
+}
+
+/* The rubric belongs to the four-step band, without inheriting section-heading bars. */
+.homepage-v2-compact #how-it-works #criteria {
+  margin-top: 112px;
+  scroll-margin-top: 88px;
+}
+.homepage-v2-compact #criteria .homepage-v2-criteria-heading { max-width: 672px; }
+.homepage-v2-compact #criteria h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.homepage-v2-compact #criteria h2::before { display: none; }
+.homepage-v2-compact #criteria h2 + p {
+  margin-top: 16px;
+  max-width: 672px;
+  font-size: 18px;
+  color: var(--muted-foreground);
+}
+.homepage-v2-compact #criteria .homepage-v2-criteria-columns { margin-top: 48px; }
+.homepage-v2-compact #criteria h3 { font-size: 18px; font-weight: 600; }
+.homepage-v2-compact #criteria .homepage-v2-criteria-columns p { font-size: 16px; }
+.homepage-v2-compact #criteria .homepage-v2-criteria-show { margin-top: 16px; color: var(--foreground); }
+.homepage-v2-compact #criteria .homepage-v2-criteria-actions { margin-top: 56px; gap: 28px; }
+@media (max-width: 767px) {
+  .homepage-v2-compact #how-it-works #criteria { margin-top: 64px; }
+  .homepage-v2-compact #criteria h2 { font-size: 26px; }
+  .homepage-v2-compact #criteria h2 + p { font-size: 17px; }
+  .homepage-v2-compact #criteria .homepage-v2-criteria-actions { flex-direction: column; gap: 16px; }
+}
+@media (min-width: 1024px) and (max-width: 1600px) {
+  .homepage-v2-compact #how-it-works #criteria { margin-top: 72px; }
+  .homepage-v2-compact #criteria h2 { font-size: 26px; }
+  .homepage-v2-compact #criteria h2 + p { font-size: 17px; }
+  .homepage-v2-compact #criteria .homepage-v2-criteria-columns,
+  .homepage-v2-compact #criteria .homepage-v2-criteria-actions { margin-top: 36px; }
 }

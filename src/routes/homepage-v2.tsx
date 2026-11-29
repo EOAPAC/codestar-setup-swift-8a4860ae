@@ -49,7 +49,6 @@ function Index() {
         <WhatAWinIsWorth />
         <HowItWorks />
         <AwardNumbers />
-        <Criteria />
         <SpecimenCitation />
         <WhatItDoesNotDo />
         <SubmissionForm />
@@ -239,50 +238,56 @@ const criteria = [
   {
     title: "Originality",
     body: "What you're building, why it matters and what makes your approach your own.",
+    showUs: "what you sell, who buys it, and why your way of doing it is yours.",
   },
   {
     title: "Traction",
     body: "Real progress against your own goals: revenue, customers, adoption or results for the people you serve.",
+    showUs: "one result, with the figures behind it.",
   },
   {
     title: "A standout achievement",
-    body: "One thing you did that most people would call hard, told in detail.",
+    body: "One thing you did that most people would call hard.",
+    showUs: "pick the category that recognises it, and say what made it hard.",
   },
 ];
 
-/** A rubric, not a sequence: bordered cards with a blue left rule and no numerals. */
 function Criteria() {
   return (
-    <section id="criteria" className="py-24 md:py-32">
-      <div className="mx-auto max-w-3xl px-6">
-        <div className="text-center">
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
-            The three criteria.
+    <div id="criteria" className="homepage-v2-criteria">
+        <div className="homepage-v2-criteria-heading mx-auto max-w-2xl text-center">
+          <h2 className="font-semibold">
+            What the judges read for.
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-intro-foreground md:text-xl">
-            Every entry is read against these three, in this order.
+          <p className="text-muted-foreground">
+            Three criteria, weighted equally, scored by a panel of founders and operators. Your stage and industry are taken into account.
           </p>
         </div>
 
-        <div className="mt-16 space-y-6">
+        <div className="homepage-v2-criteria-columns grid gap-12 md:grid-cols-3 md:gap-10">
           {criteria.map((item) => (
             <div
               key={item.title}
-              className="rounded-lg border border-border border-l-2 border-l-primary bg-background p-6 md:p-8"
+              className="min-w-0 border-t border-border pt-6"
             >
               <h3 className="text-lg font-semibold">{item.title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{item.body}</p>
+              <p className="mt-2 text-base leading-relaxed text-muted-foreground">{item.body}</p>
+              <p className="homepage-v2-criteria-show text-base leading-relaxed text-foreground">
+                <span className="font-semibold">Show us:</span> {item.showUs}
+              </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-16 flex justify-center">
-          <Button asChild size="lg" variant="outline">
-            <a href="/criteria">See the full criteria page →</a>
+        <div className="homepage-v2-criteria-actions flex items-center justify-center">
+          <Button asChild size="lg" className="min-w-48">
+            <a href="#submit">Enter now →</a>
           </Button>
+          <a href="/criteria" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">
+            Read the full criteria
+          </a>
         </div>
       </div>
-    </section>
   );
 }
 
@@ -411,11 +416,11 @@ const howItWorks = [
     title: "We assess it",
     body: (
       <>
-        Your entry is read against{" "}
+        Your entry is read against the{" "}
         <a href="#criteria" className="text-primary underline underline-offset-4">
-          three published criteria
+          three criteria below
         </a>
-        : originality, traction, and a standout achievement.
+        .
       </>
     ),
   },
@@ -462,7 +467,7 @@ function HowItWorks() {
             </li>
           ))}
         </ol>
-
+        <Criteria />
       </div>
     </section>
   );

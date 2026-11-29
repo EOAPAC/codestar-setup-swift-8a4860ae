@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Move homepage v2 criteria into the four-step section; laptop anchor, phone columns, entry link and unchanged unrelated sections/live homepage verified at 1366px and 390px.
 - [x] Apply laptop-only section and form sizing, paired profile/industry fields, desktop sticky total and short descriptions; first-screen and live-homepage baselines preserved, seven viewport journeys and 11 tests pass.
 - [x] Compact /homepage-v2 sizing, polish its navy section, and apply the specified test-form spacing, descriptions and sticky footer; 11 tests, paid/free laptop and phone journeys, six viewport sizing checks and unchanged live homepage verified.
 - [x] Match /homepage-v2 to the current homepage presentation, preserving its isolated test form and requested category/price/navigation differences; matching photographs/framing/styles verified at 1111px and 390px, paid/free test journeys and 11 tests pass.
