@@ -456,29 +456,18 @@
   padding-inline: 20px;
 }
 .restored-page-header-copy { max-width: 460px; }
-.faq-header-topic {
-  min-height: 44px;
-  border: 1px solid var(--header-foreground);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--header-foreground);
-  padding-inline: 12px;
-  font-size: 12px;
-  box-shadow: none;
-}
-.faq-header-topic:hover,
-.faq-header-topic-selected {
-  background: var(--header-foreground);
-  color: var(--header-background);
-}
 @media (min-width: 768px) {
   .restored-page-header { height: 320px; }
+  /* Remove the former two-row topic controls while preserving the outer gaps. */
+  .faq-colour-restored .restored-page-header { height: 204px; }
 }
 @media (min-width: 1024px) {
   .restored-page-header { height: 400px; }
+  .faq-colour-restored .restored-page-header { height: 284px; }
 }
 @media (max-width: 767px) {
   .restored-page-header { height: auto; min-height: 240px; padding-block: 24px; }
+  .faq-colour-restored .restored-page-header { min-height: 0; }
   .restored-page-header-image { display: none; }
   .restored-page-header-copy { max-width: none; }
   .criteria-colour-restored .restored-page-header-copy > div { margin-top: 8px; }

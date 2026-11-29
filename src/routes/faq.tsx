@@ -1,4 +1,3 @@
-import { useState } from "react";
 import winnersHeroAsset from "@/assets/winners-hero-trophy.jpg.asset.json";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -15,14 +14,6 @@ import { SiteCTA } from "@/components/site-cta";
 import { ENTRY_FEE_AMOUNT } from "@/content/entry-fees";
 
 import { Mail, ArrowRight, Sparkles } from "lucide-react";
-
-const topics = [
-  { label: "Getting started", target: "q1" },
-  { label: "Eligibility", target: "q2" },
-  { label: "How to enter", target: "q4" },
-  { label: "Judging", target: "q5" },
-  { label: "Winners", target: "q7" },
-];
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
@@ -42,7 +33,6 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FAQPage() {
-  const [selectedTopic, setSelectedTopic] = useState("q1");
   return (
     <div className="faq-colour-restored min-h-screen bg-background font-sans text-foreground antialiased">
       <SiteNav />
@@ -58,20 +48,6 @@ function FAQPage() {
             <p className="mt-3 text-[15px] leading-normal text-header-subtitle">
               Common questions about entering, judging and what winners receive.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {topics.map((t) => (
-                <Button
-                  key={t.target}
-                  asChild
-                  variant="outline"
-                  className={`faq-header-topic ${selectedTopic === t.target ? "faq-header-topic-selected" : ""}`}
-                >
-                  <a href={`#${t.target}`} onClick={() => setSelectedTopic(t.target)} aria-current={selectedTopic === t.target ? "true" : undefined}>
-                    {t.label}
-                  </a>
-                </Button>
-              ))}
-            </div>
             </div>
           </div>
         </section>
