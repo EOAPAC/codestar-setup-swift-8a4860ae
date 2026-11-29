@@ -199,3 +199,39 @@
   .homepage-v2-compact .test-entry-question-section .test-entry-fields { padding-inline: 0; }
   .homepage-v2-compact .test-entry-review-row { padding: 14px 32px; }
 }
+
+/* Match the first viewport without changing the shared homepage or phone rules.
+ * The strip is 30px of type + 48px padding + two 1px rules; wrapped outlets
+ * below 1101px add one more 30px line. */
+@media (min-width: 768px) {
+  .homepage-v2-compact .homepage-v2-first-screen {
+    --comparison-header-height: 65px;
+    --comparison-press-height: 80px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .homepage-v2-compact .homepage-v2-hero {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: clamp(520px, calc(100vh - var(--comparison-header-height) - var(--comparison-press-height)), 1000px);
+    height: clamp(520px, calc(100svh - var(--comparison-header-height) - var(--comparison-press-height)), 1000px);
+    min-height: min-content;
+    padding-block: 0;
+  }
+  .homepage-v2-compact .homepage-v2-hero-inner {
+    width: 100%;
+    padding-block: 48px;
+  }
+  .homepage-v2-compact .homepage-v2-hero h1 {
+    font-size: clamp(52px, 9.2vh, 72px);
+  }
+  .homepage-v2-compact .homepage-v2-hero h1 > span { display: block; }
+  .homepage-v2-compact .homepage-v2-hero > img { max-width: 100%; }
+  .homepage-v2-compact .homepage-v2-first-screen > .homepage-v2-press { flex: none; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .homepage-v2-compact .homepage-v2-first-screen { --comparison-press-height: 110px; }
+}
