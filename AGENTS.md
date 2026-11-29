@@ -16,5 +16,5 @@
 - Business-name personalization uses a browser-safe helper with tests for sanitization and placeholder replacement so URL input never becomes markup.
 - Keep homepage statistics in a dedicated browser-safe component with scoped styles and tested data/counting logic so its animation does not alter other page sections.
 - Scope colour-restoration styles to homepage, Criteria and FAQ classes; their trophy headers reuse the Winners asset without changing the directory or shared CTA presentation.
-- Keep the homepage comparison route as an independent copy with its own scoped presentation; its test entry form uses isolated browser-only data and storage, with no submission or checkout imports, so comparisons cannot affect live forms or send entries.
-- Keep comparison-page sizing overrides behind its own root class and requested viewport ranges; shared homepage sections and the comparison's first-screen rules must not inherit later section sizing treatments.
+- Keep the official homepage and former-homepage comparison as independent presentations; the comparison's test form uses isolated browser-only data and storage without submission or checkout imports so comparisons cannot send entries.
+- Keep compact-presentation sizing behind its own root class and requested viewport ranges, regardless of which homepage serves it, so shared sections and first-screen rules do not inherit later section sizing treatments.

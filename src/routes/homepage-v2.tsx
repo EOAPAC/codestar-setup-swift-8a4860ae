@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,6 +10,7 @@ import homepageV2Css from "../homepage-v2.css?url";
 
 import { TestEntryForm } from "@/components/test-entry-form";
 import { AWARD_YEAR } from "@/content/award";
+import { ENTRY_FEE_AMOUNT, ENTRY_FEE_LABEL } from "@/content/entry-fees";
 
 import { SiteFigure } from "@/components/site-figure";
 
@@ -21,15 +22,15 @@ import eaMark from "@/assets/ea-mark-84.png.asset.json";
 export const Route = createFileRoute("/homepage-v2")({
   head: () => ({
     meta: [
-      { title: "Entrepreneur Awards | Homepage v2" },
-      { name: "description", content: "Entrepreneur Awards homepage comparison with a four-step test entry form. No entries are submitted or payments charged." },
-      { name: "twitter:description", content: "Entrepreneur Awards homepage comparison with a four-step test entry form. No entries are submitted or payments charged." },
-      { property: "og:title", content: "Entrepreneur Awards | Homepage v2" },
-      { property: "og:description", content: "Entrepreneur Awards homepage comparison with a four-step test entry form. No entries are submitted or payments charged." },
+      { title: "Entrepreneur Awards | Former homepage" },
+      { name: "description", content: "The former Entrepreneur Awards homepage, retained for comparison with a test-only entry form." },
+      { name: "twitter:description", content: "The former Entrepreneur Awards homepage, retained for comparison with a test-only entry form." },
+      { property: "og:title", content: "Entrepreneur Awards | Former homepage" },
+      { property: "og:description", content: "The former Entrepreneur Awards homepage, retained for comparison with a test-only entry form." },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: heroTrophy.url },
       { name: "twitter:image", content: heroTrophy.url },
-      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex, follow" },
     ],
     links: [{ rel: "stylesheet", href: homepageV2Css }],
@@ -39,8 +40,8 @@ export const Route = createFileRoute("/homepage-v2")({
 
 function Index() {
   return (
-    <div className="homepage-v2-compact homepage-colour-restored min-h-screen bg-background font-sans text-foreground antialiased">
-      <SiteNav hideCategoriesLink entryHref="#submit" />
+    <div className="homepage-colour-restored min-h-screen bg-background font-sans text-foreground antialiased">
+      <SiteNav />
       <main>
         <div className="homepage-v2-first-screen">
           <Hero />
@@ -49,12 +50,13 @@ function Index() {
         <WhatAWinIsWorth />
         <HowItWorks />
         <AwardNumbers />
+        <Criteria />
         <SpecimenCitation />
         <WhatItDoesNotDo />
         <SubmissionForm />
         <Contact />
       </main>
-      <SiteFooter entryHref="#submit" />
+      <SiteFooter />
     </div>
   );
 }
@@ -100,14 +102,14 @@ function Hero() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
             An independent award for founders.
             <br className="homepage-v2-hero-break" aria-hidden="true" />
-            Get an independent decision on your entry. Most entries are not selected.
+            Choose from six award categories, and get a decision on each. Most entries are not selected.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="min-w-48">
               <a href="#submit">Enter now →</a>
             </Button>
             <Button asChild size="lg" variant="ghost">
-              <a href="#how-it-works">See how it works</a>
+              <Link to="/categories">See the categories</Link>
             </Button>
           </div>
         </div>
@@ -238,56 +240,50 @@ const criteria = [
   {
     title: "Originality",
     body: "What you're building, why it matters and what makes your approach your own.",
-    showUs: "what you sell, who buys it, and why your way of doing it is yours.",
   },
   {
     title: "Traction",
     body: "Real progress against your own goals: revenue, customers, adoption or results for the people you serve.",
-    showUs: "one result, with the figures behind it.",
   },
   {
     title: "A standout achievement",
-    body: "One thing you did that most people would call hard.",
-    showUs: "pick the category that recognises it, and say what made it hard.",
+    body: "One thing you did that most people would call hard, told in detail.",
   },
 ];
 
+/** A rubric, not a sequence: bordered cards with a blue left rule and no numerals. */
 function Criteria() {
   return (
-    <div id="criteria" className="homepage-v2-criteria">
-        <div className="homepage-v2-criteria-heading mx-auto max-w-2xl text-center">
-          <h2 className="font-semibold">
-            What the judges read for.
+    <section id="criteria" className="py-24 md:py-32">
+      <div className="mx-auto max-w-3xl px-6">
+        <div className="text-center">
+          <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
+            The three criteria.
           </h2>
-          <p className="text-muted-foreground">
-            Three criteria, weighted equally, scored by a panel of founders and operators. Your stage and industry are taken into account.
+          <p className="mt-5 text-lg leading-relaxed text-intro-foreground md:text-xl">
+            Every entry is read against these three, in this order.
           </p>
         </div>
 
-        <div className="homepage-v2-criteria-columns grid gap-12 md:grid-cols-3 md:gap-10">
+        <div className="mt-16 space-y-6">
           {criteria.map((item) => (
             <div
               key={item.title}
-              className="min-w-0 border-t border-border pt-6"
+              className="rounded-lg border border-border border-l-2 border-l-primary bg-background p-6 md:p-8"
             >
               <h3 className="text-lg font-semibold">{item.title}</h3>
-              <p className="mt-2 text-base leading-relaxed text-muted-foreground">{item.body}</p>
-              <p className="homepage-v2-criteria-show text-base leading-relaxed text-foreground">
-                <span className="font-semibold">Show us:</span> {item.showUs}
-              </p>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{item.body}</p>
             </div>
           ))}
         </div>
 
-        <div className="homepage-v2-criteria-actions flex items-center justify-center">
-          <Button asChild size="lg" className="min-w-48">
-            <a href="#submit">Enter now →</a>
+        <div className="mt-16 flex justify-center">
+          <Button asChild size="lg" variant="outline">
+            <a href="/criteria">See the full criteria page →</a>
           </Button>
-          <a href="/criteria" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">
-            Read the full criteria
-          </a>
         </div>
       </div>
+    </section>
   );
 }
 
@@ -364,7 +360,11 @@ function SpecimenCitation() {
 const doesNotDo = [
   {
     title: "Payment does not buy a win",
-    body: "The entry fee covers review and administration. There is no separate shortlist fee, and payment does not guarantee selection.",
+    body: `Each US${ENTRY_FEE_LABEL} category fee covers review and administration. There is no separate shortlist fee, and payment does not guarantee selection.`,
+  },
+  {
+    title: "No winner by default",
+    body: "Every category is judged on its own, against the same three criteria. If no entry in a category meets the standard, nobody is selected in it.",
   },
   {
     title: "No membership",
@@ -381,11 +381,11 @@ function WhatItDoesNotDo() {
             What this award does not do.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-white/60 md:text-xl">
-            Two things to know before you enter.
+            Three things to know before you enter.
           </p>
         </div>
 
-        <div className="mt-16 grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-2">
+        <div className="mt-16 grid gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
           {doesNotDo.map((item, index) => (
             <div key={item.title} className="bg-[#0B1220] p-7 md:p-8">
               <span className="text-sm font-medium tabular-nums text-white/35">
@@ -407,7 +407,7 @@ const howItWorks = [
     title: "You enter",
     body: (
       <>
-        Tell us about yourself and your achievement. About five minutes, and plain answers are fine. Pay the one-time entry fee at the end of the form.
+        Choose your categories, then answer a few short questions. About five minutes, and plain answers are fine. After you submit, you pay US${ENTRY_FEE_AMOUNT} for each category you entered. Emerging Founder is free.
       </>
     ),
   },
@@ -416,18 +416,18 @@ const howItWorks = [
     title: "We assess it",
     body: (
       <>
-        Your entry is read against the{" "}
+        Each category you enter is read against{" "}
         <a href="#criteria" className="text-primary underline underline-offset-4">
-          three criteria below
+          three published criteria
         </a>
-        .
+        : originality, traction, and a standout achievement.
       </>
     ),
   },
   {
     number: "03",
     title: "You hear back",
-    body: <>A decision on your entry, either way, with the reason.</>,
+    body: <>A decision on each category, either way, with the reason.</>,
   },
   {
     number: "04",
@@ -467,7 +467,7 @@ function HowItWorks() {
             </li>
           ))}
         </ol>
-        <Criteria />
+
       </div>
     </section>
   );
