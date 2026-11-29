@@ -199,7 +199,8 @@ export function TestEntryForm() {
             <span className="test-entry-checkbox"><input id={`${uid}-category-${category.id}`} type="checkbox" aria-label={category.name} checked={selected.includes(category.id)} onChange={() => setProgress((previous) => toggleTestCategory(previous, category.id))} /><span>{selected.includes(category.id) && <Check aria-hidden="true" size={16} />}</span></span>
             <span>
               <span className="test-entry-row-top"><span className="test-entry-category-name">{category.name}</span><span className="test-entry-price">{category.cents ? "US$129.90" : "Free if eligible"}</span></span>
-              <span className="test-entry-description">{category.description}</span>
+              <span className="test-entry-description test-entry-description-full">{category.description}</span>
+              <span className="test-entry-description test-entry-description-desktop">{category.desktopDescription}</span>
               {selected.includes(category.id) && <span className="test-entry-title">Winner title: {category.title}</span>}
             </span>
           </label>

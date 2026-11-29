@@ -495,6 +495,7 @@
   --comparison-slate: #CBD5E1;
   --comparison-blue: #7FB0F4;
   --comparison-dark-rule: rgb(255 255 255 / 12%);
+  --comparison-footer-shadow: 0 -6px 16px rgb(11 18 32 / 6%);
 }
 
 /* Tokens are local to the disconnected comparison-page entry section. */

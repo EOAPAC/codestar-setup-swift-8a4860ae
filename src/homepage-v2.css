@@ -235,3 +235,73 @@
 @media (min-width: 768px) and (max-width: 1100px) {
   .homepage-v2-compact .homepage-v2-first-screen { --comparison-press-height: 110px; }
 }
+
+.homepage-v2-compact .test-entry-description-desktop { display: none; }
+@media (min-width: 640px) {
+  .homepage-v2-compact .test-entry-details > .test-entry-field:nth-last-child(-n + 2) { grid-column: auto; }
+}
+@media (min-width: 1024px) {
+  .homepage-v2-compact .test-entry-card { overflow: clip; }
+  .homepage-v2-compact .test-entry-category-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    box-shadow: var(--comparison-footer-shadow);
+  }
+  .homepage-v2-compact .test-entry-description-full { display: none; }
+  .homepage-v2-compact .test-entry-description-desktop {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Laptop proportions only; first-screen and other viewport rules stay intact. */
+@media (min-width: 1024px) and (max-width: 1600px) {
+  .homepage-v2-compact main section:not(#top):not(.homepage-v2-press):not(.award-numbers-band) { padding-block: 80px; }
+  .homepage-v2-compact main section.homepage-v2-win-worth:not(#top):not(.homepage-v2-press):not(.award-numbers-band) { padding-top: 48px; }
+  .homepage-v2-compact main section:has(figure):not(#top):not(.homepage-v2-press):not(.award-numbers-band),
+  .homepage-v2-compact main #contact:not(#top):not(.homepage-v2-press):not(.award-numbers-band) { padding-block: 64px; }
+  .homepage-v2-compact .award-numbers-band { padding-block: 56px; }
+  .homepage-v2-compact main section h2 { font-size: 36px; }
+  .homepage-v2-compact main section:has(figure) h2,
+  .homepage-v2-compact main .test-entry-intro h2 { font-size: 30px; }
+  .homepage-v2-compact #award-numbers-heading { font-size: 26px; }
+  .homepage-v2-compact .award-number dd,
+  .homepage-v2-compact #how-it-works ol > li > span { font-size: 36px; }
+  .homepage-v2-compact main section h2 + p { font-size: 18px; margin-top: 14px; }
+  .homepage-v2-compact main section h2::before { margin-bottom: 14px; }
+  .homepage-v2-compact main section h3 { font-size: 17px; }
+  .homepage-v2-compact main section:has(figure) .text-\[17px\] { font-size: 16px; }
+  .homepage-v2-compact #criteria .space-y-6 { gap: 16px; }
+  .homepage-v2-compact #criteria .space-y-6 > div { padding: 24px; }
+  .homepage-v2-compact #criteria > div > div:last-child { margin-top: 40px; }
+  .homepage-v2-compact .homepage-v2-win-worth > div > div:last-child { margin-top: 36px; }
+  .homepage-v2-compact main section:has(> div > div > h2 + .text-white\/60) p { color: var(--comparison-slate); }
+
+  .homepage-v2-compact main section.test-entry:not(#top):not(.homepage-v2-press):not(.award-numbers-band) { padding-top: 48px; padding-bottom: 64px; scroll-margin-top: 72px; }
+  .homepage-v2-compact .test-entry-intro { margin-bottom: 20px; }
+  .homepage-v2-compact main .test-entry-intro h2 + p { font-size: 15px; margin-top: 8px; }
+  .homepage-v2-compact .test-entry-progress { font-size: 13px; margin-bottom: 16px; }
+  .homepage-v2-compact .test-entry-bars { margin-top: 10px; }
+  .homepage-v2-compact .test-entry-header { padding: 24px 28px 16px; }
+  .homepage-v2-compact main .test-entry-heading { font-size: 22px; }
+  .homepage-v2-compact .test-entry-header p { font-size: 15px; margin-top: 6px; }
+  .homepage-v2-compact .test-entry-fields { padding: 0 28px 24px; gap: 16px; }
+  .homepage-v2-compact .test-entry-field label { font-size: 14px; margin-bottom: 6px; }
+  .homepage-v2-compact .test-entry-field input,
+  .homepage-v2-compact .test-entry-field select { height: 40px; min-height: 40px; font-size: 15px; }
+  .homepage-v2-compact .test-entry-industry-help { font-size: 13px; margin-top: 6px; }
+  .homepage-v2-compact .test-entry-footer { padding: 14px 28px; }
+  .homepage-v2-compact .test-entry-action { height: 44px; min-height: 44px; font-size: 14px; }
+  .homepage-v2-compact .test-entry-total strong { font-size: 18px; }
+  .homepage-v2-compact .test-entry-note { font-size: 12px; margin-top: 8px; }
+  .homepage-v2-compact .test-entry-row { padding: 14px 28px; gap: 12px; }
+  .homepage-v2-compact .test-entry-category-name { font-size: 16px; }
+  .homepage-v2-compact .test-entry-price { font-size: 14px; }
+  .homepage-v2-compact .test-entry-description { font-size: 14px; margin-top: 2px; }
+  .homepage-v2-compact .test-entry-title { font-size: 13px; margin-top: 6px; }
+  .homepage-v2-compact .test-entry-band { font-size: 12px; padding: 10px 28px; }
+  .homepage-v2-compact .test-entry-question-section .test-entry-fields { padding-inline: 0; }
+}
