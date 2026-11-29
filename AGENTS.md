@@ -17,3 +17,4 @@
 - Keep homepage statistics in a dedicated browser-safe component with scoped styles and tested data/counting logic so its animation does not alter other page sections.
 - Scope colour-restoration styles to homepage, Criteria and FAQ classes; their trophy headers reuse the Winners asset without changing the directory or shared CTA presentation.
 - Keep the homepage comparison route as an independent copy with its own scoped presentation; its test entry form uses isolated browser-only data and storage, with no submission or checkout imports, so comparisons cannot affect live forms or send entries.
+- Keep comparison-page sizing overrides behind its own root class; shared homepage sections must not inherit the comparison's compact spacing or contrast treatment.

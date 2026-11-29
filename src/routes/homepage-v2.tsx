@@ -27,6 +27,8 @@ export const Route = createFileRoute("/homepage-v2")({
       { property: "og:title", content: "Entrepreneur Awards | Homepage v2" },
       { property: "og:description", content: "Entrepreneur Awards homepage comparison with a four-step test entry form. No entries are submitted or payments charged." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: heroTrophy.url },
+      { name: "twitter:image", content: heroTrophy.url },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex, follow" },
     ],
@@ -37,7 +39,7 @@ export const Route = createFileRoute("/homepage-v2")({
 
 function Index() {
   return (
-    <div className="homepage-colour-restored min-h-screen bg-background font-sans text-foreground antialiased">
+    <div className="homepage-v2-compact homepage-colour-restored min-h-screen bg-background font-sans text-foreground antialiased">
       <SiteNav hideCategoriesLink entryHref="#submit" />
       <main>
         <div className="homepage-v2-first-screen">

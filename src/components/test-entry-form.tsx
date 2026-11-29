@@ -171,14 +171,14 @@ export function TestEntryForm() {
     card = <>
       {header("About you", "Start with who you are. You'll choose your categories next.")}
       <div className="test-entry-fields test-entry-details">
-        {DETAIL_FIELDS.map((field) => <div className={`test-entry-field${field.key === "profile" ? " test-entry-full-width" : ""}`} key={field.key}>
+        {DETAIL_FIELDS.map((field) => <div className="test-entry-field" key={field.key}>
           <label htmlFor={`${uid}-${field.key}`}>{field.label}{!field.optional && <span aria-hidden="true"> *</span>}</label>
           <Input {...inputProps(field.key)} type={field.type} autoComplete={field.autoComplete} required={!field.optional} {...(field.key === "profile" ? { placeholder: "https://", inputMode: "url" as const } : {})} value={details[field.key]} onChange={(event) => {
             setProgress((previous) => ({ ...previous, details: { ...previous.details, [field.key]: event.target.value } })); clearError(field.key);
           }} />
           {error(field.key)}
         </div>)}
-        <div className="test-entry-field test-entry-full-width">
+        <div className="test-entry-field">
           <label htmlFor={`${uid}-industry`}>Industry <span aria-hidden="true">*</span></label>
           <select {...inputProps("industry")} required value={details.industry} onChange={(event) => {
             setProgress((previous) => ({ ...previous, details: { ...previous.details, industry: event.target.value } })); clearError("industry");

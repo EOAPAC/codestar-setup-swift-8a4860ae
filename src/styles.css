@@ -488,6 +488,15 @@
 /* Criteria hero lines up with the site nav logo */
 .criteria-colour-restored .restored-page-header-content { max-width: 1152px; padding-inline: 24px; }
 
+/* Contrast roles used only by the compact comparison page's navy section. */
+.homepage-v2-compact {
+  --comparison-navy: #0B1220;
+  --comparison-on-navy: #FFFFFF;
+  --comparison-slate: #CBD5E1;
+  --comparison-blue: #7FB0F4;
+  --comparison-dark-rule: rgb(255 255 255 / 12%);
+}
+
 /* Tokens are local to the disconnected comparison-page entry section. */
 .test-entry {
   --foreground: #020618;
