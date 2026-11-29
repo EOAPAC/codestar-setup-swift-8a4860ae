@@ -38,6 +38,9 @@ export const Route = createFileRoute("/winners/")({
           "The permanent record of Entrepreneur Awards winners: founders recognised on the strength of what they have built.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: winnersHeroAsset.url },
+      { name: "twitter:image", content: winnersHeroAsset.url },
       { property: "og:url", content: "https://entrepreneurawards.co/winners" },
     ],
     links: [{ rel: "canonical", href: "https://entrepreneurawards.co/winners" }],
@@ -107,17 +110,6 @@ function WinnersIndexPage() {
           >
             Entrepreneur Awards Winners
           </h1>
-          <p
-            style={{
-              maxWidth: 460,
-              fontSize: 15,
-              lineHeight: 1.5,
-              color: "rgba(255,255,255,0.65)",
-              margin: "10px 0 0",
-            }}
-          >
-            Published records of Entrepreneur Awards winners.
-          </p>
         </div>
       </section>
 

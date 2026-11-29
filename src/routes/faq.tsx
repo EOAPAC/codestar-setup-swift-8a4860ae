@@ -45,9 +45,6 @@ function FAQPage() {
             <h1 className=" text-[26px] font-semibold leading-tight text-header-foreground lg:text-[38px]">
               Frequently Asked <span>Questions</span>
             </h1>
-            <p className="mt-3 text-[15px] leading-normal text-header-subtitle">
-              Common questions about entering, judging and what winners receive.
-            </p>
             </div>
           </div>
         </section>
