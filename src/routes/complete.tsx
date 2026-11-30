@@ -58,7 +58,7 @@ function CompletePage() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground antialiased">
-      <SiteNav />
+      <SiteNav hideCategoriesLink />
 
       <main className="mx-auto max-w-3xl px-6 py-16 md:py-24">
         <div className="text-center">
