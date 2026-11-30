@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { submitHubSpotLead } from "@/lib/hubspot.functions";
+import { CATEGORY_FACT_QUESTIONS, QUICK_FACT_QUESTIONS, quickFactNotes, shouldSendHomeEntry, toggleEvidence, type FactId } from "@/content/quick-facts";
 import { SAVED_ENTRY_KEY } from "@/content/entry-categories";
 import {
   emptyHomeEntryProgress,
@@ -12,7 +13,6 @@ import {
   HOME_ENTRY_PROGRESS_KEY,
   HOME_ENTRY_STEPS,
   HOME_INDUSTRIES,
-  HOME_SCORE_QUESTIONS,
   homeEntrySubmission,
   restoreHomeEntryProgress,
   selectedHomeCategories,
@@ -37,7 +37,8 @@ function hasProgress(progress: HomeEntryProgress) {
   return progress.step > 0
     || progress.selected.length > 0
     || Object.values(progress.details).some(Boolean)
-    || Object.values(progress.scores).some(Boolean)
+    || Object.values(progress.quickFacts).some((value) => Array.isArray(value) ? value.length > 0 : Boolean(value))
+    || Boolean(progress.standoutResult)
     || Boolean(progress.impactTitle);
 }
 
@@ -55,8 +56,9 @@ export function HomeEntryForm() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
-  const { step, details, selected, scores, impactTitle } = progress;
+  const { step, details, selected, quickFacts, impactTitle } = progress;
   const categories = selectedHomeCategories(selected);
+  const notes = quickFactNotes(quickFacts, selected);
   const stepName = HOME_ENTRY_STEPS[step] ?? HOME_ENTRY_STEPS[0];
 
   useEffect(() => {
@@ -128,20 +130,22 @@ export function HomeEntryForm() {
     const submission = homeEntrySubmission(progress);
     try {
       const cookie = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("hubspotutk="))?.slice("hubspotutk=".length);
-      const result = await submitLead({
-        data: {
-          fields: submission.fields,
-          context: {
-            pageUri: window.location.href.split("#")[0] ?? window.location.href,
-            pageName: document.title,
-            ...(cookie ? { hutk: decodeURIComponent(cookie) } : {}),
-            ...(document.referrer ? { referrer: document.referrer } : {}),
+      if (shouldSendHomeEntry(window.location.hostname)) {
+        const result = await submitLead({
+          data: {
+            fields: submission.fields,
+            context: {
+              pageUri: window.location.href.split("#")[0] ?? window.location.href,
+              pageName: document.title,
+              ...(cookie ? { hutk: decodeURIComponent(cookie) } : {}),
+              ...(document.referrer ? { referrer: document.referrer } : {}),
+            },
           },
-        },
-      });
-      if (!result.ok) throw new Error("Submission failed");
+        });
+        if (!result.ok) throw new Error("Submission failed");
+      }
       try {
-        if (submission.destination) sessionStorage.setItem(SAVED_ENTRY_KEY, JSON.stringify(submission.saved));
+        sessionStorage.setItem(SAVED_ENTRY_KEY, JSON.stringify(submission.saved));
         localStorage.removeItem(HOME_ENTRY_PROGRESS_KEY);
       } catch { /* Storage is optional; submission and payment still work. */ }
       if (submission.destination) {
@@ -179,6 +183,23 @@ export function HomeEntryForm() {
       <div className="test-entry-footer-main">{step > 0 ? back() : <span />}{action(label, onClick)}</div>
       {note && <p className="test-entry-note">{note}</p>}
     </div>
+  );
+
+  const factQuestion = (id: FactId | "evidence", question: string, options: readonly string[], help?: string) => (
+    <fieldset className="home-entry-fact" aria-describedby={errors[id] ? `${uid}-${id}-error` : undefined}>
+      <legend className="home-entry-score-name">{question}</legend>
+      {help && <p className="home-entry-score-question">{help}</p>}
+      <div className={`home-entry-score-buttons home-entry-fact-buttons${id === "team" ? " home-entry-team-buttons" : ""}`}>
+        {options.map((value, index) => <label key={value} htmlFor={index === 0 ? `${uid}-${id}` : `${uid}-${id}-${index}`}>
+          <input id={index === 0 ? `${uid}-${id}` : `${uid}-${id}-${index}`} type={id === "evidence" ? "checkbox" : "radio"} name={`${uid}-${id}`} value={value} checked={id === "evidence" ? quickFacts.evidence.includes(value) : quickFacts[id] === value} aria-label={value} aria-invalid={Boolean(errors[id])} onChange={() => {
+            setProgress((previous) => ({ ...previous, quickFacts: { ...previous.quickFacts, [id]: id === "evidence" ? toggleEvidence(previous.quickFacts.evidence, value) : value } }));
+            clearError(id);
+          }} />
+          <span aria-hidden="true">{value}</span>
+        </label>)}
+      </div>
+      {error(id)}
+    </fieldset>
   );
 
   let card: React.ReactNode;
@@ -244,21 +265,22 @@ export function HomeEntryForm() {
     </>;
   } else if (step === 2) {
     card = <>
-      {header("Score yourself", "Tap a number for each one. No long answers.")}
-      {HOME_SCORE_QUESTIONS.map((question) => <fieldset className="home-entry-score" key={question.id} aria-describedby={errors[question.id] ? `${uid}-${question.id}-error` : undefined}>
-        <legend><span className="home-entry-score-name">{question.name}</span><span className="home-entry-score-question">{question.question}</span></legend>
-        <div className="home-entry-score-buttons">
-          {[1, 2, 3, 4, 5].map((value) => <label key={value} htmlFor={value === 1 ? `${uid}-${question.id}` : `${uid}-${question.id}-${value}`}>
-            <input id={value === 1 ? `${uid}-${question.id}` : `${uid}-${question.id}-${value}`} type="radio" name={`${uid}-${question.id}`} value={value} checked={scores[question.id] === value} aria-label={`${question.name} ${value} out of 5`} aria-invalid={Boolean(errors[question.id])} onChange={() => {
-              setProgress((previous) => ({ ...previous, scores: { ...previous.scores, [question.id]: value } }));
-              clearError(question.id);
-            }} />
-            <span aria-hidden="true">{value}</span>
-          </label>)}
-        </div>
-        <div className="home-entry-score-ends" aria-hidden="true"><span>{question.left}</span><span>{question.right}</span></div>
-        {error(question.id)}
-      </fieldset>)}
+      {header("A few quick facts", "Tap what fits. No long answers. The panel checks these against your website.")}
+      {QUICK_FACT_QUESTIONS.map((question) => <div className="home-entry-fact-block" key={question.id}>
+        {factQuestion(question.id, question.question, question.options, "help" in question ? question.help : undefined)}
+        {notes.filter((note) => note.parent === question.id).map((note) => <p className="home-entry-notice" key={note.text}>{note.text}</p>)}
+        {CATEGORY_FACT_QUESTIONS.filter((extra) => extra.parent === question.id && selected.includes(extra.category)).map((extra) => <div className="home-entry-category-fact" key={extra.id}>
+          <p className="home-entry-fact-category">For {HOME_ENTRY_CATEGORIES.find((category) => category.id === extra.category)?.name}</p>
+          {factQuestion(extra.id, extra.question, extra.options)}
+          {notes.filter((note) => note.parent === extra.id).map((note) => <p className="home-entry-notice" key={note.text}>{note.text}</p>)}
+        </div>)}
+        {question.id === "revenue" && selected.includes("growth") && <div className="home-entry-category-fact"><p className="home-entry-fact-category">For Business Growth</p><p>This answer and your trading time are what the panel uses. Nothing more to tap.</p></div>}
+      </div>)}
+      <div className="test-entry-fields"><div className="test-entry-field">
+        <label htmlFor={`${uid}-standoutResult`}>Your standout result in one sentence (optional)</label>
+        <Input id={`${uid}-standoutResult`} placeholder="One sentence is enough." maxLength={160} value={progress.standoutResult} onChange={(event) => setProgress((previous) => ({ ...previous, standoutResult: event.target.value.slice(0, 160) }))} aria-describedby={`${uid}-standoutCounter`} />
+        <p className="home-entry-counter" id={`${uid}-standoutCounter`}>{progress.standoutResult.length} / 160</p>
+      </div></div>
       {submissionError && <p className="test-entry-error home-entry-submission-error" role="alert">{submissionError}</p>}
       {footer("Complete my application", confirm, <>Next, we save your entry and show your price on a secure payment page. By submitting, you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</>)}
     </>;

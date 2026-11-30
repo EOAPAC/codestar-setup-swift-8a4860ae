@@ -72,6 +72,8 @@
 
 :root {
   --radius: 0.625rem;
+  --entry-notice-background: oklch(0.97 0.035 85);
+  --entry-notice-foreground: oklch(0.4 0.08 65);
   --background: oklch(1 0 0);
   /* Tinted band surface used to group alternating homepage sections. */
   --surface: oklch(0.982 0.004 247.9);
@@ -113,6 +115,8 @@
 }
 
 .dark {
+  --entry-notice-background: oklch(0.28 0.045 85);
+  --entry-notice-foreground: oklch(0.9 0.06 85);
   --background: oklch(0.129 0.042 264.695);
   --surface: oklch(0.17 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
