@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   emptyTestProgress, restoreTestProgress, testSummary,
   TEST_CATEGORIES, TEST_INDUSTRIES, TEST_PROGRESS_KEY, TEST_SHARED_QUESTIONS, TEST_STEPS,
-  toggleTestCategory, validateTestStep, type TestDetails,
+  toggleTestCategory, validateTestStep, type TestDetails, type TestProgress,
 } from "@/content/test-entry";
 import "./test-entry-form.css";
 
@@ -21,12 +21,23 @@ const DETAIL_FIELDS: { key: keyof TestDetails; label: string; autoComplete: stri
 ];
 
 export function TestEntryForm() {
+  return <EntryWizard />;
+}
+
+export function EntryWizard({ onSubmit, storageKey = TEST_PROGRESS_KEY, embedded = false }: {
+  onSubmit?: (progress: TestProgress) => Promise<void>;
+  storageKey?: string;
+  embedded?: boolean;
+}) {
+  const live = Boolean(onSubmit);
   const uid = useId();
   const [progress, setProgress] = useState(emptyTestProgress);
   const [loaded, setLoaded] = useState(false);
   const [restored, setRestored] = useState(false);
   const [done, setDone] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
@@ -39,7 +50,7 @@ export function TestEntryForm() {
   // This test has its own storage key and never reads the live entry draft.
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(TEST_PROGRESS_KEY);
+      const raw = localStorage.getItem(storageKey);
       const saved = raw ? restoreTestProgress(raw) : null;
       if (saved) {
         const hasProgress = saved.step > 0 || saved.selected.length > 0 || Object.values(saved.details).some(Boolean) || Object.values(saved.answers).some(Boolean);
@@ -47,15 +58,15 @@ export function TestEntryForm() {
       }
     } catch { /* The form still works when browser storage is blocked. */ }
     setLoaded(true);
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!loaded || done) return;
     // Avoid recreating an empty draft immediately after Start again clears it.
     const hasProgress = step > 0 || selected.length > 0 || Object.values(details).some(Boolean) || Object.values(answers).some(Boolean);
     if (!hasProgress) return;
-    try { localStorage.setItem(TEST_PROGRESS_KEY, JSON.stringify(progress)); } catch { /* Storage is optional. */ }
-  }, [progress, loaded, done, step, selected, details, answers]);
+    try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch { /* Storage is optional. */ }
+  }, [progress, loaded, done, step, selected, details, answers, storageKey]);
 
   useEffect(() => {
     if (!moved.current) return;
@@ -92,19 +103,32 @@ export function TestEntryForm() {
     return false;
   };
   const next = () => { if (validate(step)) go(step + 1); };
-  const confirm = () => {
+  const confirm = async () => {
+    if (submitting) return;
     for (const target of [0, 1, 2]) {
       const found = validateTestStep(progress, target);
       if (Object.keys(found).length) { go(target); setErrors(found); return; }
     }
-    // Deliberately no network call, checkout redirect, server function or entry save.
+    if (onSubmit) {
+      setSubmitting(true);
+      setSubmissionError("");
+      try {
+        await onSubmit(progress);
+        if (summary.cents) return;
+      } catch {
+        setSubmissionError("Your entry could not be sent. Your answers are kept. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+      setSubmitting(false);
+    }
     moved.current = true;
     setRestored(false);
     setDone(true);
-    try { localStorage.removeItem(TEST_PROGRESS_KEY); } catch { /* Storage is optional. */ }
+    try { localStorage.removeItem(storageKey); } catch { /* Storage is optional. */ }
   };
   const restart = () => {
-    try { localStorage.removeItem(TEST_PROGRESS_KEY); } catch { /* Storage is optional. */ }
+    try { localStorage.removeItem(storageKey); } catch { /* Storage is optional. */ }
     moved.current = true;
     setRestored(false);
     setErrors({});
@@ -130,7 +154,7 @@ export function TestEntryForm() {
       <p>{intro}</p>
     </div>
   );
-  const action = (label: string, onClick: () => void, disabled = false) => <Button className="test-entry-action" type="button" disabled={disabled} onClick={onClick}>{label}</Button>;
+  const action = (label: string, onClick: () => void, disabled = false) => <Button className="test-entry-action" type="button" disabled={disabled || submitting} onClick={onClick}>{submitting ? "Sending your entry…" : label}</Button>;
   const back = () => <Button className="test-entry-action" type="button" variant="outline" onClick={() => go(step - 1)}>Back</Button>;
   const footer = (label: string, onClick: () => void, print?: React.ReactNode) => (
     <div className="test-entry-footer">
@@ -148,7 +172,7 @@ export function TestEntryForm() {
       <p>{summary.cents
         ? <>Thanks, {details.firstName.trim()}. We've received your payment of {summary.amount} and your entry for {categoryNames}.</>
         : <>Thanks, {details.firstName.trim()}. We've received your entry for New Business. There's nothing to pay.</>}</p>
-      <p className="test-entry-test-note">Test version: nothing was sent or charged.</p>
+      {!live && <p className="test-entry-test-note">Test version: nothing was sent or charged.</p>}
       <div className="test-entry-next">
         <h4>What happens next</h4>
         {summary.cents ? <ol>
@@ -165,7 +189,7 @@ export function TestEntryForm() {
         <Button variant="outline" className="test-entry-action" asChild><Link to="/winners">See this year's winners</Link></Button>
         <Button variant="link" className="test-entry-edit" asChild><Link to="/criteria">Read the criteria</Link></Button>
       </div>
-      <Button variant="link" className="test-entry-restart" type="button" onClick={restart}>Start again (test only)</Button>
+      {!live && <Button variant="link" className="test-entry-restart" type="button" onClick={restart}>Start again (test only)</Button>}
     </div>;
   } else if (step === 0) {
     card = <>
@@ -263,13 +287,14 @@ export function TestEntryForm() {
       </div>
       <div className="test-entry-review-total"><span>Entry total</span><strong>{summary.amount}</strong></div>
       <div className="test-entry-assessment">{summary.cents ? "Each category you enter is assessed separately against our published criteria: Originality, Traction and A standout achievement. You'll receive a decision for each one within five business days. Paying does not guarantee selection." : "Your entry is assessed against our published criteria: Originality, Traction and A standout achievement. You'll receive a decision within five business days."}</div>
-      {footer(summary.cents ? `Pay ${summary.amount}` : "Submit free entry", confirm, <>{summary.cents ? "You'll pay on Stripe's secure checkout, then come straight back here. " : "No payment required. "}By submitting, you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</>)}
+      {submissionError && <p className="test-entry-error px-6 pb-4" role="alert">{submissionError}</p>}
+      {footer(summary.cents ? `Pay ${summary.amount}` : "Submit free entry", confirm, <>{summary.cents ? (live ? "You'll pay on Stripe's secure checkout, then return to the confirmation page. " : "You'll pay on Stripe's secure checkout, then come straight back here. ") : "No payment required. "}By submitting, you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</>)}
     </>;
   }
 
-  return <section id="submit" className={`test-entry${step === 1 && !done ? " test-entry-step-categories" : ""}`} ref={sectionRef}>
+  return <section {...(!embedded ? { id: "submit" } : {})} className={`test-entry${embedded ? " test-entry-embedded" : ""}${step === 1 && !done ? " test-entry-step-categories" : ""}`} ref={sectionRef}>
     <div className="test-entry-column">
-      <div className="test-entry-intro"><h2>Enter the 2026 Awards.</h2><p>Four short steps. We reply to every entry either way, within five business days.</p></div>
+      {!embedded && <div className="test-entry-intro"><h2>Enter the 2026 Awards.</h2><p>Four short steps. We reply to every entry either way, within five business days.</p></div>}
       {!done && <div className="test-entry-progress" aria-label={`Step ${step + 1} of 4: ${stepName}`}><strong>Step {step + 1} of 4</strong> · {stepName}<div className="test-entry-bars" aria-hidden="true">{TEST_STEPS.map((name, index) => <span key={name} data-filled={index <= step} />)}</div></div>}
       <div className="test-entry-card">{restored && !done && <div className="test-entry-welcome"><Check aria-hidden="true" />Welcome back. We kept your answers.</div>}{card}</div>
       {step === 1 && !done && <div className="test-entry-benefits"><h4>Every winner gets</h4><ul>{WINNER_FILES.map((file) => <li key={file}><Check aria-hidden="true" />{file}</li>)}</ul><p>The same files for every category, with the title you won on them.</p></div>}

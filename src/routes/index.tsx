@@ -8,7 +8,7 @@ import { AwardNumbers } from "@/components/award-numbers";
 import homepageV2Css from "../homepage-v2.css?url";
 
 
-import { EntryForm } from "@/components/entry-form";
+import { FinalEntryForm } from "@/components/final-entry-form";
 import { AWARD_YEAR } from "@/content/award";
 
 import { SiteFigure } from "@/components/site-figure";
@@ -475,21 +475,7 @@ function HowItWorks() {
 
 
 function SubmissionForm() {
-  return (
-    <section id="submit" className="py-24 md:py-32">
-      <div className="mx-auto max-w-3xl px-6">
-        <div className="text-center">
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
-            Enter the 2026 Awards.
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-intro-foreground md:text-xl">
-            Choose your categories and answer a short question for each. Paid categories are US$129.90 each, paid once. Emerging Founder is free. The fee covers review and administration, not an award.
-          </p>
-        </div>
-        <EntryForm />
-      </div>
-    </section>
-  );
+  return <FinalEntryForm />;
 }
 
 function Contact() {

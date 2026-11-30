@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Replace the inactive v2 mock and official homepage form with the final working four-step form; 29 tests pass, laptop/phone steps verified, real paid/free test submissions accepted and correct checkout reached without charging.
 - [x] Swap homepage presentations; desktop and phone sections, images, sizing, indexing and entry links verified; 26 form tests pass.
 - [x] Confirm the real entry form remains official at /; real test submission accepted and payment summary/checkout link verified without charging; 26 tests pass.
 - [x] Move homepage v2 criteria into the four-step section; laptop anchor, phone columns, entry link and unchanged unrelated sections/live homepage verified at 1366px and 390px.

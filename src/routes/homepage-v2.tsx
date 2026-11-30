@@ -23,15 +23,13 @@ import eaMark from "@/assets/ea-mark-84.png.asset.json";
 export const Route = createFileRoute("/homepage-v2")({
   head: () => ({
     meta: [
-      { title: "Entrepreneur Awards | Former homepage" },
-      { name: "description", content: "The former Entrepreneur Awards homepage, retained for comparison with a test-only entry form." },
-      { name: "twitter:description", content: "The former Entrepreneur Awards homepage, retained for comparison with a test-only entry form." },
-      { property: "og:title", content: "Entrepreneur Awards | Former homepage" },
-      { property: "og:description", content: "The former Entrepreneur Awards homepage, retained for comparison with a test-only entry form." },
+      { title: "Entrepreneur Awards | New homepage preview" },
+      { name: "description", content: "Explore the new Entrepreneur Awards homepage and enter in four short steps." },
+      { name: "twitter:description", content: "Explore the new Entrepreneur Awards homepage and enter in four short steps." },
+      { property: "og:title", content: "Entrepreneur Awards | New homepage preview" },
+      { property: "og:description", content: "Explore the new Entrepreneur Awards homepage and enter in four short steps." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: heroTrophy.url },
-      { name: "twitter:image", content: heroTrophy.url },
       { name: "robots", content: "noindex, follow" },
     ],
   }),

@@ -16,6 +16,6 @@
 - Business-name personalization uses a browser-safe helper with tests for sanitization and placeholder replacement so URL input never becomes markup.
 - Keep homepage statistics in a dedicated browser-safe component with scoped styles and tested data/counting logic so its animation does not alter other page sections.
 - Scope colour-restoration styles to homepage, Criteria and FAQ classes; their trophy headers reuse the Winners asset without changing the directory or shared CTA presentation.
-- Keep the official homepage and former-homepage comparison as independent presentations; the comparison's test form uses isolated browser-only data and storage without submission or checkout imports so comparisons cannot send entries.
+- Keep homepage presentations independent; both active homepages use FinalEntryForm with a shared EntryWizard and existing HubSpot/Stripe contracts, while TestEntryForm remains a disconnected wrapper with separate storage so demo entries cannot be submitted.
 - Keep compact-presentation sizing behind its own root class and requested viewport ranges, regardless of which homepage serves it, so shared sections and first-screen rules do not inherit later section sizing treatments.
-- /homepage-v2 renders the self-contained EaHome page from src/pages/ea-home (verbatim user-supplied files; do not reformat) with a static step-1 form design; the old comparison page code stays in homepage-v2.tsx unused. / keeps the previous homepage.
+- /homepage-v2 renders the self-contained EaHome page with FinalEntryForm in its portal; preserve the supplied markup, motion and stylesheet verbatim. / keeps the previous homepage presentation with the same final form so entry behavior cannot diverge.
