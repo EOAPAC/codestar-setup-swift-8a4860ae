@@ -41,14 +41,15 @@ export const EA_HOME_MARKUP = `
       <div class="ea-sbg ea-sbg-a"></div>
       <div class="ea-sbg ea-sbg-b" id="sbgB"></div>
       <div class="ea-sbg ea-spot"></div>
-      <div class="ea-giant-wrap" id="giantWrap" aria-hidden="true"><div class="ea-giant" id="giant">Growth.</div></div>
       <img class="ea-float ea-f-c" id="fC" src="/awards/dropw2.webp" alt="" aria-hidden="true">
       <div class="ea-glass" id="award" aria-hidden="true"><img src="/awards/award-hero.webp" alt=""><img class="ea-aw-st" id="awSt" src="/awards/award-st.webp" alt=""><span class="ea-glint" id="glint"></span></div>
       <img class="ea-float ea-f-a" id="fA" src="/awards/dropw0.webp" alt="" aria-hidden="true">
       <img class="ea-float ea-f-b" id="fB" src="/awards/dropw1.webp" alt="" aria-hidden="true">
 
       <div class="ea-hero-left" id="heroLeft">
-        <h1 id="hero-h" class="ea-split-me">An award for founders, judged on what you built.</h1>
+        <div class="ea-lead-in" id="leadIn" aria-hidden="true">An award for</div>
+        <div class="ea-giant-wrap" id="giantWrap" aria-hidden="true"><div class="ea-giant" id="giant">Growth.</div></div>
+        <h1 id="hero-h" class="ea-split-me">For founders, judged on what you built.</h1>
         <p>Enter in one or more of six categories. Every entry is read against three published criteria, and every entrant hears back within five business days.</p>
         <div class="ea-hero-actions">
           <a class="ea-btn ea-btn-white" href="#enter">Start your entry →</a>
@@ -58,7 +59,7 @@ export const EA_HOME_MARKUP = `
 
       <div class="ea-hero-right" id="heroRight">
         <div class="ea-cat-card" id="catCard">
-          <div class="ea-cc-top"><span><b id="ccNum">01</b> / 06</span><span>Category</span></div>
+          <div class="ea-cc-top"><span class="ea-cc-mark"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#drop-flat"/></svg>Entrepreneur Awards</span><span class="ea-cc-count"><b id="ccNum">01</b> / 06</span></div>
           <div class="ea-cc-body" id="ccBody" aria-live="polite">
             <h2 id="ccTitle">Business Growth</h2>
             <p id="ccLine">Your business is measurably larger than a year ago, with at least two years of trading.</p>

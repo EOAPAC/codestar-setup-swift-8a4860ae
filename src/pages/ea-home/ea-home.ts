@@ -152,41 +152,44 @@ export function initEaHome(host, markup) {
       { word: 'Growth.', title: 'Business Growth', line: 'Your business is measurably larger than a year ago, with at least two years of trading.' },
       { word: 'Innovation.', title: 'Innovation', line: 'Something you introduced works better than the alternative, and it’s already in use.' },
       { word: 'Turnaround.', title: 'Business Turnaround', line: 'You brought a struggling business back to stronger performance.' },
-      { word: 'Workplace.', title: 'Workplace', line: 'A better place to work, with proof that people stay. For teams of five or more.' },
+      { word: 'Culture.', title: 'Workplace', line: 'A better place to work, with proof that people stay. For teams of five or more.' },
       { word: 'Impact.', title: 'Social or Environmental Impact', line: 'A measurable benefit for people, a community or the environment.' },
       { word: 'New business.', title: 'New Business', line: 'You started trading within the last three years and have paying customers.' }
     ];
     /* droplets stay in the gaps beside the trophy: clear of the giant word, the copy and the category card */
     var LAYOUTS = [
-      [[0, 0.1], [0, 0.35], [0, 0.0]],
-      [[-6, -0.05], [0, 0.7], [4, 0.12]],
-      [[4, 0.18], [0, 0.15], [-2, -0.08]],
-      [[-4, 0.02], [0, 0.55], [4, 0.2]],
-      [[6, 0.14], [0, 0.85], [-4, 0.06]],
-      [[0, -0.04], [0, 0.25], [2, 0.16]]
+      [[0, 0.1], [0, 0.0], [0, 0.0]],
+      [[-6, -0.3], [6, 0.4], [4, 0.3]],
+      [[4, 0.5], [-4, -0.3], [-2, -0.2]],
+      [[-4, 0.1], [4, 0.3], [4, 0.5]],
+      [[6, 0.4], [-6, 0.6], [-4, 0.15]],
+      [[0, -0.1], [2, 0.1], [2, 0.4]]
     ];
-    var giant = $('#giant'), giantWrap = $('#giantWrap'), ccNum = $('#ccNum'), ccTitle = $('#ccTitle'), ccLine = $('#ccLine'), ccBody = $('#ccBody'), ccBar = $('#ccBar'), glint = $('#glint'), catCard = $('#catCard');
+    var giant = $('#giant'), giantWrap = $('#giantWrap'), leadIn = $('#leadIn'), ccNum = $('#ccNum'), ccTitle = $('#ccTitle'), ccLine = $('#ccLine'), ccBody = $('#ccBody'), ccBar = $('#ccBar'), glint = $('#glint'), catCard = $('#catCard');
     var cat = 0, slideMs = 5200, timer = null, paused = false, pulse = 0;
     function fitGiant() {
-      var avail = Math.min(window.innerWidth - 48, 1180 - 48);
+      var cs = getComputedStyle(heroLeft);
+      var avail = Math.max(120, heroLeft.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
       var cap = cinema() ? Z.capFs : 200 / 0.8;
       giant.style.fontSize = '100px';
       var w = giant.scrollWidth || 1;
       var fs = Math.min(100 * avail / w, cap);
       giant.style.fontSize = fs.toFixed(1) + 'px';
     }
-    /* the giant word sits on a fixed baseline and ends above the headline and the card; the award rises in front of its lower half */
+    /* left column: "An award for", the word, headline, copy and buttons, centred between the header and the strip.
+       The word is as large as the column allows; the trophy stands to the right with the label in front of its base. */
     function measureHero() {
-      var H = window.innerHeight;
-      giantWrap.style.height = '';
-      var gTop = giantWrap.offsetTop;
-      var blocksTop = Math.min(heroLeft.offsetTop, heroRight.offsetTop);
-      Z.capFs = Math.max(90, Math.min(H * 0.25 / 0.8, (blocksTop - 32 - gTop) / 1.04));
-      Z.gTop = gTop;
-      Z.giantBottom = gTop + Z.capFs * 1.04;
+      var H = window.innerHeight, W = window.innerWidth;
+      Z.cL = Math.max(24, (W - 1180) / 2 + 24); Z.cR = W - Z.cL;
+      Z.colRight = Z.cL + heroLeft.offsetWidth;
+      giantWrap.style.height = '0px';
+      var acts = heroLeft.querySelector('.ea-hero-actions');
+      var restH = acts.offsetTop + acts.offsetHeight - leadIn.offsetTop;
+      var avail = H - HEADER - 88 - 10 - 40;
+      Z.capFs = Math.max(70, Math.min(H * 0.2, (avail - restH) / 0.86));
       giantWrap.style.height = (Z.capFs * 0.86).toFixed(1) + 'px';
       var cr = heroRight.getBoundingClientRect();
-      Z.cardTop = heroRight.offsetTop; Z.cardLeft = heroRight.offsetLeft || cr.left;
+      Z.cardTop = heroRight.offsetTop; Z.cardLeft = heroRight.offsetLeft || cr.left; Z.cardW = heroRight.offsetWidth;
     }
     function show(i, instant) {
       cat = (i + CATS.length) % CATS.length;
@@ -234,7 +237,7 @@ export function initEaHome(host, markup) {
     assets.forEach(function (a) { var f = a.getAttribute('data-from').split(',').map(Number); a._from = f; a._rot = parseFloat(a.getAttribute('data-rot')); });
     var ccards = $$('.ea-ccard'), darkGlass = $$('.ea-dark-glass'), enterTrophy = $('#enterTrophy'), etA = $('#etA');
     var track = $('#track'), steps = $$('#steps .ea-step'), pathBase = $('#pathBase'), pathDone = $('#pathDone'), traveller = $('#traveller'), pathLen = 0, stepAt = [];
-    var G = { w: 300, h: 700 }, Z = { gTop: 95, giantBottom: 300, cardTop: 600, cardLeft: 1000, capFs: 220 };
+    var G = { w: 300, h: 700 }, Z = { cL: 154, cR: 1286, colRight: 800, cardTop: 600, cardLeft: 1000, cardW: 290, capFs: 180 };
 
     /* ---------- journey path ---------- */
     function layoutJourney() {
@@ -302,7 +305,7 @@ export function initEaHome(host, markup) {
         [etA].forEach(function (e) { e.style.width = ew + 'px'; e.style.height = eh + 'px'; e.style.marginLeft = (-ew / 2) + 'px'; });
       } else {
         kit.style.height = ''; giantWrap.style.height = '';
-        [award, awSt, heroLeft, heroRight, strip, sbgB, giantWrap].forEach(function (e) { e.style.transform = ''; e.style.opacity = ''; e.style.filter = ''; e.style.visibility = ''; });
+        [award, awSt, heroLeft, heroRight, strip, sbgB, giantWrap, leadIn].forEach(function (e) { e.style.transform = ''; e.style.opacity = ''; e.style.filter = ''; e.style.visibility = ''; });
         floats.forEach(function (f) { f.el.style.transform = ''; f.el.style.opacity = ''; });
         ccards.forEach(function (c) { c.style.transform = ''; c.style.filter = ''; });
         assets.forEach(function (a) { a.style.transform = ''; a.style.opacity = ''; });
@@ -349,8 +352,8 @@ export function initEaHome(host, markup) {
       var total = stage.offsetHeight - H, p = total > 0 ? clamp(-r.top / total, 0, 1) : 0, t = now / 1000;
       var stripH = 88;
       var floorY = H - stripH - 14;
-      var hA = clamp(floorY - (Z.gTop + Z.capFs * 0.45), 300, 760), hB = G.h;
-      var xA = W / 2, yA = floorY - hA / 2, xB = Math.max(W * 0.27, G.w / 2 + 40), yB = (H + HEADER) / 2;
+      var hA = clamp(floorY - (HEADER + H * 0.04), 300, 900), hB = G.h;
+      var twA = hA * RATIO, xA = Math.max(Z.colRight + 40 + twA / 2, (Z.colRight + Z.cR - Z.cardW * 0.55) / 2), yA = floorY - hA / 2, xB = Math.max(W * 0.27, G.w / 2 + 40), yB = (H + HEADER) / 2;
       var k = inOut(sm(0.02, 0.44, p));
       var h = lerp(hA, hB, k), cx = lerp(xA, xB, k), cy = lerp(yA, yB, k);
       var intro = introFactor(now);
@@ -367,8 +370,6 @@ export function initEaHome(host, markup) {
       sticky.style.setProperty('--sx', (cx + px).toFixed(0) + 'px');
       sticky.style.setProperty('--sy', (cy + py).toFixed(0) + 'px');
       sbgB.style.opacity = sm(0.06, 0.42, p).toFixed(3);
-      giantWrap.style.transform = 'translate3d(' + (-ptr.x * 10).toFixed(1) + 'px,' + (-k * 120).toFixed(1) + 'px,0)';
-      giantWrap.style.opacity = (stage.classList.contains('ea-go') ? 1 - sm(0.02, 0.24, p) : 0).toFixed(3);
       heroLeft.style.transform = 'translate3d(' + (-k * 120).toFixed(1) + 'px,0,0)';
       heroRight.style.transform = 'translate3d(' + (k * 120).toFixed(1) + 'px,0,0)';
       heroLeft.style.opacity = heroRight.style.opacity = (1 - sm(0.02, 0.2, p)).toFixed(3);
@@ -379,18 +380,17 @@ export function initEaHome(host, markup) {
       if (p < 0.2 && statementOn) { statementOn = false; statement.classList.remove('ea-on'); }
       if (p > 0.12) { if (!paused) { paused = 'scroll'; clearTimeout(timer); ccBar.classList.remove('ea-run'); } }
       else if (paused === 'scroll') { paused = false; restartBar(); schedule(); }
-      var tw = hA * RATIO, tL = W / 2 - tw / 2, tR = W / 2 + tw / 2, tTop = yA - hA / 2;
-      var gB = Z.giantBottom, cTop = Z.cardTop, cLeft = Z.cardLeft;
+      var tw = hA * RATIO, tL = xA - tw / 2, tR = xA + tw / 2, tTop = yA - hA / 2;
       var anchors = [
-        { x: tR - 6, y: yA + hA * 0.36 },                                        /* big drop, overlapping the trophy's right edge below the engraving */
-        { x: Math.min((tR + cLeft) / 2, tR + 70), y: gB + 24 + Math.max(0, cTop - gB - 110) * 0 },  /* medium drop in the gap above the card */
-        { x: tL + 8, y: yA - hA * 0.04 }                                         /* small drop on the trophy's left edge, just under the teal layer */
+        { x: xA - tw * 0.525, y: tTop + hA * 0.78 },   /* big drop on the trophy's left edge, low down */
+        { x: xA + tw * 0.675, y: tTop + hA * 0.2 },    /* medium drop beside the upper block */
+        { x: xA + tw * 0.56, y: Math.min(tTop + hA * 0.5, heroRight.offsetTop - 84) }   /* small drop on the right edge, above the label */
       ];
       floats.forEach(function (f, i) {
         f.ox += (f.tx - f.ox) * 0.05; f.oy += (f.ty - f.oy) * 0.05;
-        var a = anchors[i], room = i === 1 ? Math.max(0, cTop - gB - 140) : hA * 0.22;
+        var a = anchors[i], room = hA * 0.08;
         var fx = a.x + f.ox + ptr.x * 18 * f.depth;
-        var fy = a.y + (i === 1 ? f.oy * room + 40 : f.oy * room) + Math.sin(t * 2 * Math.PI / f.per + i * 1.7) * f.amp - p * f.depth * H * 1.25 + ptr.y * 16 * f.depth + (1 - intro) * 220 * f.depth;
+        var fy = a.y + f.oy * room + Math.sin(t * 2 * Math.PI / f.per + i * 1.7) * f.amp - p * f.depth * H * 1.25 + ptr.y * 16 * f.depth + (1 - intro) * 220 * f.depth;
         f.el.style.transform = 'translate3d(' + (fx - f.size / 2).toFixed(1) + 'px,' + (fy - f.size * 0.78).toFixed(1) + 'px,0) rotate(' + (Math.sin(t / f.per * 2 + i) * 8).toFixed(1) + 'deg)';
         f.el.style.opacity = (intro * (1 - sm(0.12, 0.36, p))).toFixed(3);
       });
