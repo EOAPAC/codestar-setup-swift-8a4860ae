@@ -1,7 +1,7 @@
 import { hiddenEntryFields, INDUSTRIES, normalizeProfileUrl, orderCategories, paidCount, type SavedEntry } from "./entry-categories";
 
 export const HOME_ENTRY_PROGRESS_KEY = "ea-final-entry-v2";
-export const HOME_ENTRY_STEPS = ["Categories", "Score yourself", "About you"] as const;
+export const HOME_ENTRY_STEPS = ["About you", "Categories", "Score yourself"] as const;
 
 export const HOME_ENTRY_CATEGORIES = [
   { id: "growth", value: "high-growth-founder", name: "Business Growth", title: "Business Growth Award", description: "Measurably larger than a year ago. At least two years of trading.", desktopDescription: "Measurably larger than a year ago, with at least two years of trading." },
@@ -65,19 +65,19 @@ export function toggleHomeCategory(progress: HomeEntryProgress, id: HomeCategory
 
 export function validateHomeEntryStep(progress: HomeEntryProgress, step: number): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (step === 0) {
+  if (step === 1) {
     if (!progress.selected.length) errors["categories"] = "Select a category to continue.";
     if (progress.selected.includes("impact") && !["Social Impact Award", "Environmental Impact Award"].includes(progress.impactTitle)) {
       errors["impactTitle"] = "Choose the title that fits your result.";
     }
   }
-  if (step === 1) {
+  if (step === 2) {
     for (const question of HOME_SCORE_QUESTIONS) {
       const score = progress.scores[question.id];
       if (!Number.isInteger(score) || score < 1 || score > 5) errors[question.id] = "Choose a score to continue.";
     }
   }
-  if (step === 2) {
+  if (step === 0) {
     const labels = { firstName: "your first name", lastName: "your last name", email: "your email address", profile: "your LinkedIn profile or website", industry: "your industry" };
     for (const [key, label] of Object.entries(labels)) {
       if (!progress.details[key as keyof HomeEntryDetails].trim()) errors[key] = `Enter ${label}.`;

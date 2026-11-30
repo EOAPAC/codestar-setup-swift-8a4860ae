@@ -87,7 +87,7 @@ function FAQPage() {
                     How do I enter?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    Fill in the entry form in three steps: choose your categories, score yourself, then tell us who you are. Then pay for your paid categories on the next page to complete your application.
+                    Fill in the entry form in three steps: tell us who you are, choose your categories, then score yourself. Then pay for your paid categories on the next page to complete your application.
                   </AccordionContent>
                 </AccordionItem>
 

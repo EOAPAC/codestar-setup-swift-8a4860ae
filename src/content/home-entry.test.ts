@@ -35,17 +35,35 @@ describe("homepage three-step entry", () => {
   it("requires an impact title before leaving the category step", () => {
     const progress = completeProgress();
     progress.selected = ["impact"];
-    assert.equal(validateHomeEntryStep(progress, 0)["impactTitle"], "Choose the title that fits your result.");
+    assert.equal(validateHomeEntryStep(progress, 1)["impactTitle"], "Choose the title that fits your result.");
     progress.impactTitle = "Social Impact Award";
-    assert.deepEqual(validateHomeEntryStep(progress, 0), {});
+    assert.deepEqual(validateHomeEntryStep(progress, 1), {});
+  });
+
+  it("requires the existing details before leaving step one", () => {
+    const progress = emptyHomeEntryProgress();
+    assert.deepEqual(Object.keys(validateHomeEntryStep(progress, 0)), ["firstName", "lastName", "email", "profile", "industry"]);
+    const complete = completeProgress();
+    complete.details.company = "";
+    assert.deepEqual(validateHomeEntryStep(complete, 0), {});
+    complete.details.email = "invalid";
+    complete.details.profile = "has spaces.com";
+    assert.deepEqual(Object.keys(validateHomeEntryStep(complete, 0)), ["email", "profile"]);
+  });
+
+  it("requires at least one category on step two", () => {
+    const progress = completeProgress();
+    assert.deepEqual(validateHomeEntryStep(progress, 1), { categories: "Select a category to continue." });
+    progress.selected = ["new"];
+    assert.deepEqual(validateHomeEntryStep(progress, 1), {});
   });
 
   it("requires a numeric score from 1 to 5 for every question", () => {
     const progress = completeProgress();
     progress.scores = { originality: 0, traction: 4, standout: 0 };
-    assert.deepEqual(validateHomeEntryStep(progress, 1), { originality: "Choose a score to continue.", standout: "Choose a score to continue." });
+    assert.deepEqual(validateHomeEntryStep(progress, 2), { originality: "Choose a score to continue.", standout: "Choose a score to continue." });
     progress.scores = { originality: 1, traction: 4, standout: 5 };
-    assert.deepEqual(validateHomeEntryStep(progress, 1), {});
+    assert.deepEqual(validateHomeEntryStep(progress, 2), {});
   });
 
   it("sends scores and new category text while removing all written answers", () => {

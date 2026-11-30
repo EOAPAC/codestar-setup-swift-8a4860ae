@@ -85,7 +85,7 @@ export function HomeEntryForm() {
 
   useEffect(() => {
     const footer = footerRef.current;
-    if (step !== 0 || done || !footer) return;
+    if (step !== 1 || done || !footer) return;
     const observer = new ResizeObserver(() => sectionRef.current?.style.setProperty("--test-footer-height", `${footer.getBoundingClientRect().height}px`));
     observer.observe(footer);
     return () => observer.disconnect();
@@ -200,7 +200,7 @@ export function HomeEntryForm() {
         <Button variant="link" className="test-entry-edit" asChild><Link to="/criteria">Read the criteria</Link></Button>
       </div>
     </div>;
-  } else if (step === 0) {
+  } else if (step === 1) {
     card = <>
       {header("What would you like us to assess?", "Choose the category that best fits your strongest result. Each category you enter is assessed separately, and you'll receive a decision for each one.")}
       <fieldset><legend className="sr-only">Categories</legend>
@@ -229,9 +229,10 @@ export function HomeEntryForm() {
           </fieldset>}
         </Fragment>)}
       </fieldset>
+      {error("categories")}
       <div className="test-entry-footer test-entry-category-footer" ref={footerRef}>
         <div className="test-entry-footer-main">
-          <span />
+          {back()}
           <div className="test-entry-checkout">
             <div className="test-entry-total" aria-live="polite" aria-atomic="true">
               <div className="test-entry-count">{categories.length ? `${categories.length} ${categories.length === 1 ? "category" : "categories"} selected` : "Select a category to continue."}</div>
@@ -241,7 +242,7 @@ export function HomeEntryForm() {
         </div>
       </div>
     </>;
-  } else if (step === 1) {
+  } else if (step === 2) {
     card = <>
       {header("Score yourself", "Tap a number for each one. No long answers.")}
       {HOME_SCORE_QUESTIONS.map((question) => <fieldset className="home-entry-score" key={question.id} aria-describedby={errors[question.id] ? `${uid}-${question.id}-error` : undefined}>
@@ -258,11 +259,12 @@ export function HomeEntryForm() {
         <div className="home-entry-score-ends" aria-hidden="true"><span>{question.left}</span><span>{question.right}</span></div>
         {error(question.id)}
       </fieldset>)}
-      {footer("Continue", next)}
+      {submissionError && <p className="test-entry-error home-entry-submission-error" role="alert">{submissionError}</p>}
+      {footer("Complete my application", confirm, <>Next, we save your entry and show your price on a secure payment page. By submitting, you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</>)}
     </>;
   } else {
     card = <>
-      {header("About you", "So we can save your entry and send you the decision.")}
+      {header("About you", "Start with who you are. You'll choose your categories next.")}
       <div className="test-entry-fields test-entry-details">
         {DETAIL_FIELDS.map((field) => <div className="test-entry-field" key={field.key}>
           <label htmlFor={`${uid}-${field.key}`}>{field.label}{!field.optional && <span aria-hidden="true"> *</span>}</label>
@@ -282,17 +284,16 @@ export function HomeEntryForm() {
           {error("industry")}
         </div>
       </div>
-      {submissionError && <p className="test-entry-error home-entry-submission-error" role="alert">{submissionError}</p>}
-      {footer("Complete my application", confirm, <>Next, we save your entry and show your price on a secure payment page. By submitting, you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</>)}
+      {footer("Continue to categories", next)}
     </>;
   }
 
-  return <section id="submit" className={`test-entry home-entry${step === 0 && !done ? " test-entry-step-categories" : ""}`} ref={sectionRef}>
+  return <section id="submit" className={`test-entry home-entry${step === 1 && !done ? " test-entry-step-categories" : ""}`} ref={sectionRef}>
     <div className="test-entry-column">
       <div className="test-entry-intro"><h2>Enter the 2026 Awards.</h2><p>Three short steps. We reply to every entry either way, within five business days.</p></div>
       {!done && <div className="test-entry-progress" aria-label={`Step ${step + 1} of 3: ${stepName}`}><strong>Step {step + 1} of 3</strong> · {stepName}<div className="test-entry-bars" aria-hidden="true">{HOME_ENTRY_STEPS.map((name, index) => <span key={name} data-filled={index <= step} />)}</div></div>}
       <div className="test-entry-card">{restored && !done && <div className="test-entry-welcome"><Check aria-hidden="true" />Welcome back. We kept your answers.</div>}{card}</div>
-      {step === 0 && !done && <div className="test-entry-benefits"><h4>Every winner gets</h4><ul>{WINNER_FILES.map((file) => <li key={file}><Check aria-hidden="true" />{file}</li>)}</ul><p>The same files for every category, with the title you won on them.</p></div>}
+      {step === 1 && !done && <div className="test-entry-benefits"><h4>Every winner gets</h4><ul>{WINNER_FILES.map((file) => <li key={file}><Check aria-hidden="true" />{file}</li>)}</ul><p>The same files for every category, with the title you won on them.</p></div>}
     </div>
   </section>;
 }

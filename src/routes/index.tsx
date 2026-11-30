@@ -406,7 +406,7 @@ const howItWorks = [
     title: "You enter",
     body: (
       <>
-        Choose your categories, score yourself on three questions and tell us who you are. No long answers. Then pay the one-time entry fee on the next page to complete your application.
+        Tell us who you are, choose your categories and score yourself on three questions. No long answers. Then pay the one-time entry fee on the next page to complete your application.
       </>
     ),
   },
