@@ -18,4 +18,4 @@
 - Scope colour-restoration styles to homepage, Criteria and FAQ classes; their trophy headers reuse the Winners asset without changing the directory or shared CTA presentation.
 - Keep the official homepage and former-homepage comparison as independent presentations; the comparison's test form uses isolated browser-only data and storage without submission or checkout imports so comparisons cannot send entries.
 - Keep compact-presentation sizing behind its own root class and requested viewport ranges, regardless of which homepage serves it, so shared sections and first-screen rules do not inherit later section sizing treatments.
-- The homepage (/) renders the self-contained EaHome page from src/pages/ea-home (verbatim user-supplied files; do not reformat); its entry form is EntrySteps with variant="ea" so HubSpot/Stripe logic stays shared.
+- /homepage-v2 renders the self-contained EaHome page from src/pages/ea-home (verbatim user-supplied files; do not reformat) with a static step-1 form design; the old comparison page code stays in homepage-v2.tsx unused. / keeps the previous homepage.

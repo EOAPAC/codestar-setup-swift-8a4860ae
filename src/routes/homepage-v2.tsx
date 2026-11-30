@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import EaHome from "@/pages/ea-home/EaHome";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -33,9 +34,8 @@ export const Route = createFileRoute("/homepage-v2")({
       { name: "twitter:image", content: heroTrophy.url },
       { name: "robots", content: "noindex, follow" },
     ],
-    links: [{ rel: "stylesheet", href: homepageV2Css }],
   }),
-  component: Index,
+  component: EaHome,
 });
 
 function Index() {
