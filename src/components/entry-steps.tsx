@@ -130,10 +130,12 @@ function PanelBox({ title, children }: { title: string; children: React.ReactNod
   );
 }
 
-export function EntrySteps() {
+// variant="ea" restyles the form for the EaHome homepage using ea-home.css classes; logic is shared.
+export function EntrySteps({ variant = "default" }: { variant?: "default" | "ea" } = {}) {
+  const ea = variant === "ea";
   const uid = useId();
   const submitLead = useServerFn(submitHubSpotLead);
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const [step, setStep] = useState(0);
@@ -349,7 +351,12 @@ export function EntrySteps() {
     );
   };
 
-  const footer = (back: boolean, label: string, onClick: () => void) => (
+  const footer = (back: boolean, label: string, onClick: () => void) => ea ? (
+    <div className="ea-card-foot -mx-5 -mb-6 mt-6 gap-3 sm:-mx-7" style={{ justifyContent: back ? "space-between" : "flex-end" }}>
+      {back && <button type="button" className="ea-btn-outline" style={{ height: 50 }} onClick={() => go(step - 1)}>Back</button>}
+      <button type="button" className="ea-btn" onClick={onClick}>{label}</button>
+    </div>
+  ) : (
     <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
       {back ? <Button type="button" variant="outline" size="lg" onClick={() => go(step - 1)}>Back</Button> : <span />}
       <Button type="button" size="lg" onClick={onClick}>{label}</Button>
@@ -378,6 +385,41 @@ export function EntrySteps() {
           <Button asChild size="lg" variant="outline"><a href="/criteria">Read the criteria</a></Button>
         </div>
       </div>
+    );
+  } else if (step === 0 && ea) {
+    const eaField = (name: keyof Fields, label: string, control: React.ReactNode, note?: string) => (
+      <label className="ea-f" key={name}>
+        <span>{label}</span>
+        {control}
+        {note && <small>{note}</small>}
+        {errors[name] && <small id={`${uid}-${name}-err`} className="font-medium text-destructive">{errors[name]}</small>}
+      </label>
+    );
+    const eaInput = (name: keyof Fields, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+      <input id={`${uid}-${name}`} type="text" aria-invalid={!!errors[name]} aria-describedby={describedBy(name)} value={fields[name]} onChange={set(name)} {...extra} />
+    );
+    card = (
+      <>
+        <div className="ea-card-head">
+          <h3 ref={headingRef} tabIndex={-1} className="focus:outline-none">About you</h3>
+          <p>Start with who you are. You’ll choose your categories next.</p>
+        </div>
+        <div className="ea-fields">
+          {eaField("firstname", "First name *", eaInput("firstname", { autoComplete: "given-name" }))}
+          {eaField("lastname", "Last name *", eaInput("lastname", { autoComplete: "family-name" }))}
+          {eaField("email", "Email *", eaInput("email", { type: "email", autoComplete: "email", inputMode: "email", maxLength: 255 }))}
+          {eaField("company", "Company name (optional)", eaInput("company", { autoComplete: "organization", maxLength: 200 }))}
+          {eaField("linkedin_or_profile_url", "LinkedIn profile or website *", eaInput("linkedin_or_profile_url", { inputMode: "url", placeholder: "https://", maxLength: 500 }))}
+          {eaField("ea_industry", "Industry *", (
+            <select id={`${uid}-ea_industry`} aria-invalid={!!errors["ea_industry"]} aria-describedby={describedBy("ea_industry")} value={fields.ea_industry} onChange={set("ea_industry")}>
+              <option value="" disabled>Choose your industry</option>
+              {INDUSTRIES.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
+            </select>
+          ), "The judges use your industry as context.")}
+          {fields.ea_industry === "other" && eaField("ea_industry_other", "Your industry *", eaInput("ea_industry_other", { maxLength: 200 }))}
+        </div>
+        <div className="ea-card-foot"><button type="button" className="ea-btn" onClick={next}>Continue to categories</button></div>
+      </>
     );
   } else if (step === 0) {
     card = (
@@ -589,6 +631,29 @@ export function EntrySteps() {
 
   const shown = done ? 4 : step + 1;
   const count = selected.length;
+
+  if (ea) {
+    return (
+      <div id="submit" ref={sectionRef} className="scroll-mt-24">
+        <div className="ea-progress">
+          <p aria-live="polite"><b>Step {shown} of 4</b> · {done ? "Done" : STEPS[step]}</p>
+          <div className="ea-bars" aria-hidden>{STEPS.map((s, i) => <span key={s} className={i < shown ? "ea-on" : undefined} />)}</div>
+        </div>
+        {restored && !done && <p className="mb-4 text-sm">Welcome back. We kept your answers.</p>}
+        <div className="ea-card">
+          {step === 0 && !done ? card : <div className="px-5 py-6 sm:px-7">{card}</div>}
+        </div>
+        {step === 1 && !done && (
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background px-6 py-3 md:hidden">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-sm font-medium" aria-live="polite">{count} {count === 1 ? "category" : "categories"} chosen</p>
+              <button type="button" className="ea-btn" onClick={next}>Continue</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <section id="submit" ref={sectionRef} className="scroll-mt-20 py-24 md:py-32">
