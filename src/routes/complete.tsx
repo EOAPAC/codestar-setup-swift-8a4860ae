@@ -10,7 +10,7 @@ import { homeEntryCategoryName } from "@/content/home-entry";
 export const Route = createFileRoute("/complete")({
   head: () => ({
     meta: [
-      { title: "Complete Your Entry | Entrepreneur Awards" },
+      { title: "Complete Your Application | Entrepreneur Awards" },
       {
         name: "description",
         content:
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/complete")({
       { name: "twitter:description", content: "Pay for your paid categories to complete your entry for the 2026 Entrepreneur Awards." },
       {
         property: "og:title",
-        content: "Complete Your Entry | Entrepreneur Awards",
+        content: "Complete Your Application | Entrepreneur Awards",
       },
       {
         property: "og:description",

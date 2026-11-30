@@ -29,9 +29,9 @@ export const HOME_SCORE_QUESTIONS: ReadonlyArray<{
   left: string;
   right: string;
 }> = [
-  { id: "originality", name: "Originality.", question: "How different is your approach from others in your field?", left: "Much the same", right: "Nothing else like it" },
-  { id: "traction", name: "Traction.", question: "How much real progress can you show from the last 12 months?", left: "Early signs", right: "Clear, measurable results" },
-  { id: "standout", name: "A standout achievement.", question: "How hard was the one thing you're proudest of?", left: "Fairly routine", right: "Most people would call it hard" },
+  { id: "originality", name: "Originality", question: "How different is your approach from others in your field?", left: "Much the same", right: "Nothing else like it" },
+  { id: "traction", name: "Traction", question: "How much real progress can you show from the last 12 months?", left: "Early signs", right: "Clear, measurable results" },
+  { id: "standout", name: "A standout achievement", question: "How hard was the one thing you're proudest of?", left: "Fairly routine", right: "Most people would call it hard" },
 ];
 
 export const HOME_INDUSTRIES = INDUSTRIES.map((industry) => industry.label);
