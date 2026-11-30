@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { submitHubSpotLead } from "@/lib/hubspot.functions";
-import { CATEGORY_FACT_QUESTIONS, QUICK_FACT_QUESTIONS, quickFactNotes, shouldSendHomeEntry, toggleEvidence, type FactId } from "@/content/quick-facts";
+import { CATEGORY_FACT_QUESTIONS, QUICK_FACT_QUESTIONS, shouldSendHomeEntry, toggleEvidence, type FactId } from "@/content/quick-facts";
 import { SAVED_ENTRY_KEY } from "@/content/entry-categories";
 import {
   emptyHomeEntryProgress,
@@ -58,7 +58,6 @@ export function HomeEntryForm() {
   const moved = useRef(false);
   const { step, details, selected, quickFacts, impactTitle } = progress;
   const categories = selectedHomeCategories(selected);
-  const notes = quickFactNotes(quickFacts, selected);
   const stepName = HOME_ENTRY_STEPS[step] ?? HOME_ENTRY_STEPS[0];
 
   useEffect(() => {
@@ -268,11 +267,9 @@ export function HomeEntryForm() {
       {header("A few quick facts", "Tap what fits. No long answers. The panel checks these against your website.")}
       {QUICK_FACT_QUESTIONS.map((question) => <div className="home-entry-fact-block" key={question.id}>
         {factQuestion(question.id, question.question, question.options, "help" in question ? question.help : undefined)}
-        {notes.filter((note) => note.parent === question.id).map((note) => <p className="home-entry-notice" key={note.text}>{note.text}</p>)}
         {CATEGORY_FACT_QUESTIONS.filter((extra) => extra.parent === question.id && selected.includes(extra.category)).map((extra) => <div className="home-entry-category-fact" key={extra.id}>
           <p className="home-entry-fact-category">For {HOME_ENTRY_CATEGORIES.find((category) => category.id === extra.category)?.name}</p>
           {factQuestion(extra.id, extra.question, extra.options)}
-          {notes.filter((note) => note.parent === extra.id).map((note) => <p className="home-entry-notice" key={note.text}>{note.text}</p>)}
         </div>)}
         {question.id === "revenue" && selected.includes("growth") && <div className="home-entry-category-fact"><p className="home-entry-fact-category">For Business Growth</p><p>This answer and your trading time are what the panel uses. Nothing more to tap.</p></div>}
       </div>)}
