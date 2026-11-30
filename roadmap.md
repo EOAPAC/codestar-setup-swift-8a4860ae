@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Apply the uploaded three-step entry flow to `/` and `/complete`, including score fields, new display names and specified homepage/FAQ copy; 65 tests pass, real paid/free test submissions were accepted without charging, phone/desktop flows and payment handoff verified, and `/homepage-v2` plus `src/pages/ea-home` remain unchanged.
 - [x] Replace the inactive v2 mock and official homepage form with the final working four-step form; 29 tests pass, laptop/phone steps verified, real paid/free test submissions accepted and correct checkout reached without charging.
 - [x] Swap homepage presentations; desktop and phone sections, images, sizing, indexing and entry links verified; 26 form tests pass.
 - [x] Confirm the real entry form remains official at /; real test submission accepted and payment summary/checkout link verified without charging; 26 tests pass.

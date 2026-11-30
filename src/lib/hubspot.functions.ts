@@ -62,6 +62,9 @@ export const submitHubSpotLead = createServerFn({ method: "POST" })
       "ea_categories_text",
       "ea_amount_due_text",
       "ea_category_answers",
+      "ea_score_originality",
+      "ea_score_traction",
+      "ea_score_standout",
     ]);
     const filteredFields = data.fields.filter((f) => ALLOWED_FIELDS.has(f.name));
 

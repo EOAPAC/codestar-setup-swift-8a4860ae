@@ -1,0 +1,27 @@
+.home-entry .test-entry-bars { grid-template-columns: repeat(3, 1fr); }
+.home-entry .test-entry-row-top { grid-template-columns: minmax(0, 1fr); }
+.home-entry-impact { margin: 0; padding: 18px 36px 20px 72px; border-top: 1px solid var(--border); background: var(--test-selected); }
+.home-entry-impact legend { padding-top: 18px; }
+.home-entry-score { min-width: 0; margin: 0; padding: 26px 36px 28px; border-top: 1px solid var(--border); }
+.home-entry-score legend { width: 100%; padding-top: 26px; }
+.home-entry-score-name { display: block; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.home-entry-score-question { display: block; margin-top: 5px; color: var(--muted-foreground); font-size: 14px; font-weight: 400; line-height: 1.5; }
+.home-entry-score-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.home-entry-score-buttons label { position: relative; min-width: 0; cursor: pointer; }
+.home-entry-score-buttons input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.home-entry-score-buttons label > span { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; border: 1px solid var(--input); border-radius: 6px; background: var(--background); color: var(--foreground); font-size: 16px; font-weight: 600; }
+.home-entry-score-buttons input:checked + span { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.home-entry-score-buttons input:focus-visible + span { outline: 2px solid var(--test-blue); outline-offset: 3px; }
+.home-entry-score-ends { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
+.home-entry-score-ends span:last-child { text-align: right; }
+.home-entry-submission-error { margin: 0; padding: 0 36px 24px; }
+@media (max-width: 639px) {
+  .home-entry-impact { padding: 16px 16px 18px 48px; }
+  .home-entry-impact legend { padding-top: 16px; }
+  .home-entry-score { padding: 24px 20px 26px; }
+  .home-entry-score legend { padding-top: 24px; }
+  .home-entry-score-buttons { gap: 6px; }
+  .home-entry-score-buttons label > span { min-height: 44px; }
+  .home-entry-score-ends { gap: 10px; font-size: 12px; }
+  .home-entry-submission-error { padding: 0 20px 22px; }
+}

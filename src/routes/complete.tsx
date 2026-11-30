@@ -5,6 +5,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Lock, FileCheck } from "lucide-react";
 import { SAVED_ENTRY_KEY, amountDue, checkoutUrl, orderCategories, paidCount, type SavedEntry } from "@/content/entry-categories";
+import { homeEntryCategoryName } from "@/content/home-entry";
 
 export const Route = createFileRoute("/complete")({
   head: () => ({
@@ -62,7 +63,7 @@ function CompletePage() {
       <main className="mx-auto max-w-3xl px-6 py-16 md:py-24">
         <div className="text-center">
           <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
-            Complete your entry
+            Complete your application
           </h1>
           {missing ? (
             <>
@@ -74,8 +75,8 @@ function CompletePage() {
               </Button>
             </>
           ) : (
-            <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
-              Your form has been received. Pay for your paid categories below to complete your entry.
+            entry && <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
+              Thanks, {entry.firstName}. Your entry is saved. Here is your price: pay below to send it to the panel.
             </p>
           )}
         </div>
@@ -102,7 +103,10 @@ function CompletePage() {
                   <ul className="divide-y divide-border">
                     {ordered.map((c) => (
                       <li key={c.value} className="flex items-baseline justify-between gap-4 py-3 text-base">
-                        <span>{c.name}</span>
+                        <span>
+                          {homeEntryCategoryName(c.value)}
+                          {c.value === "emerging-founder" && <span className="mt-1 block text-xs font-normal text-muted-foreground">Free if you started trading within the last three years.</span>}
+                        </span>
                         <span className="font-medium">{c.free ? "Free" : "US$129.90"}</span>
                       </li>
                     ))}

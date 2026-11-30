@@ -8,7 +8,7 @@ import { AwardNumbers } from "@/components/award-numbers";
 import homepageV2Css from "../homepage-v2.css?url";
 
 
-import { FinalEntryForm } from "@/components/final-entry-form";
+import { HomeEntryForm } from "@/components/home-entry-form";
 import { AWARD_YEAR } from "@/content/award";
 
 import { SiteFigure } from "@/components/site-figure";
@@ -406,7 +406,7 @@ const howItWorks = [
     title: "You enter",
     body: (
       <>
-        Tell us about yourself and your achievement. About five minutes, and plain answers are fine. Pay the one-time entry fee at the end of the form.
+        Choose your categories, score yourself on three questions and tell us who you are. No long answers. Then pay the one-time entry fee on the next page to complete your application.
       </>
     ),
   },
@@ -475,7 +475,7 @@ function HowItWorks() {
 
 
 function SubmissionForm() {
-  return <FinalEntryForm />;
+  return <HomeEntryForm />;
 }
 
 function Contact() {
