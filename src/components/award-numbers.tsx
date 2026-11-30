@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Award, Clock, Globe, Users } from "lucide-react";
+import { Award, Globe, Users } from "lucide-react";
 import { AWARD_NUMBERS, countAwardNumber } from "@/lib/award-numbers";
 
-const ICONS = [Clock, Users, Globe, Award];
+const ICONS = [Award, Users, Globe];
 const STAGGER_MS = 80;
 
 export function AwardNumbers() {
@@ -57,20 +57,20 @@ export function AwardNumbers() {
     <section ref={sectionRef} aria-labelledby="award-numbers-heading" className="award-numbers-band bg-primary text-primary-foreground py-16 font-sans md:py-20">
       <div className="mx-auto max-w-6xl px-6">
         <h2 id="award-numbers-heading" className="text-center text-[32px] font-semibold leading-tight text-primary-foreground">
-          The award in numbers
+          The record so far.
         </h2>
-        <dl className={`award-numbers-grid mt-10 grid grid-cols-2 md:grid-cols-4 ${visible ? "award-numbers-visible" : "award-numbers-waiting"}`}>
+        <dl className={`award-numbers-grid mt-10 grid grid-cols-1 gap-y-9 sm:grid-cols-3 sm:gap-y-0 ${visible ? "award-numbers-visible" : "award-numbers-waiting"}`}>
           {AWARD_NUMBERS.map((stat, index) => {
             const Icon = ICONS[index];
             return (
-              <div key={stat.label} className="award-number flex flex-col items-center px-4 py-7 text-center md:py-2">
+              <div key={stat.label} className="award-number flex flex-col items-center px-4 text-center sm:py-7 md:py-2">
                 <div className="mb-4 flex size-11 items-center justify-center rounded-full bg-primary-foreground/10 text-primary-foreground">
                   {Icon && <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />}
                 </div>
                 <dt className="order-2 mt-3 text-sm leading-relaxed text-primary-foreground">{stat.label}</dt>
                 <dd className="text-4xl font-semibold tabular-nums text-primary-foreground md:text-5xl">
-                  <span className="sr-only">{stat.prefix}{stat.value}</span>
-                  <span aria-hidden="true">{stat.prefix}{elapsed === null ? stat.value : countAwardNumber(stat.value, elapsed, index * STAGGER_MS)}</span>
+                  <span className="sr-only">{stat.value}{stat.suffix}</span>
+                  <span aria-hidden="true"><span className={stat.suffix ? "inline-block w-[3ch] text-right" : undefined}>{elapsed === null ? stat.value : countAwardNumber(stat.value, elapsed, index * STAGGER_MS)}</span>{stat.suffix}</span>
                 </dd>
               </div>
             );

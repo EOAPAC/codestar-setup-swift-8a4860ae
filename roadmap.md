@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Update the official homepage record to three statistics, stable trailing plus and stacked phone layout; five tests and five viewport checks pass, no console errors, and /homepage-v2 is unchanged.
 - [x] Reorder only the homepage entry steps to About you, Categories and Score yourself; specified homepage/FAQ copy updated, 28 tests passed, earlier-step error routing and real paid/free submissions verified, phone steps fit and console has no errors. No payment made; /complete, /homepage-v2, submission fields and payment links unchanged.
 - [x] Apply the uploaded three-step entry flow to `/` and `/complete`, including score fields, new display names and specified homepage/FAQ copy; 65 tests pass, real paid/free test submissions were accepted without charging, phone/desktop flows and payment handoff verified, and `/homepage-v2` plus `src/pages/ea-home` remain unchanged.
 - [x] Replace the inactive v2 mock and official homepage form with the final working four-step form; 29 tests pass, laptop/phone steps verified, real paid/free test submissions accepted and correct checkout reached without charging.
