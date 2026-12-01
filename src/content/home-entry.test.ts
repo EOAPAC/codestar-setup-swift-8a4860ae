@@ -20,7 +20,7 @@ function completeProgress() {
     profile: "example.com",
     industry: "Technology and software",
   };
-  progress.quickFacts = { trading: "2 to 3 years", team: "5 to 19", revenue: "About the same", evidence: ["Online reviews"], payingCustomers: "Yes", retention: "2 to 5 years", innovationUse: "A few", impactMeasurement: "Our own tracking" };
+  progress.quickFacts = { trading: "2 to 3 years", team: "5 to 19", revenue: "About the same", payingCustomers: "Yes", retention: "2 to 5 years", innovationUse: "A few", impactMeasurement: "Our own tracking" };
   return progress;
 }
 
@@ -60,7 +60,7 @@ describe("homepage three-step entry", () => {
 
   it("requires all four quick facts and only the selected category answers", () => {
     const progress = emptyHomeEntryProgress();
-    assert.deepEqual(Object.keys(validateHomeEntryStep(progress, 2)), ["trading", "team", "revenue", "evidence"]);
+    assert.deepEqual(Object.keys(validateHomeEntryStep(progress, 2)), ["trading", "team", "revenue"]);
     const complete = completeProgress();
     complete.selected = ["growth"];
     complete.quickFacts.payingCustomers = "";

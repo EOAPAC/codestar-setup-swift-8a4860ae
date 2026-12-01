@@ -1,6 +1,6 @@
 import { paidCount, type SavedEntry } from "./entry-categories";
 import { HOME_ENTRY_CATEGORIES } from "./home-entry";
-import { restoreQuickFacts, type QuickFacts } from "./quick-facts";
+import { PANEL_NOTE_MAX_LENGTH, restoreQuickFacts, type QuickFacts } from "./quick-facts";
 
 export type ThankYouEntry = SavedEntry & { quickFacts: QuickFacts; impactTitle: string; standoutResult: string };
 
@@ -25,7 +25,7 @@ export function readThankYouEntry(raw: string | null): ThankYouEntry | null {
       firstName: source["firstName"].trim(), email: source["email"], categories, paidCount: paidCount(categories),
       quickFacts: restoreQuickFacts(source["quickFacts"]),
       impactTitle: ["Social Impact Award", "Environmental Impact Award"].includes(String(source["impactTitle"])) ? String(source["impactTitle"]) : "",
-      standoutResult: typeof source["standoutResult"] === "string" ? source["standoutResult"].slice(0, 160) : "",
+      standoutResult: typeof source["standoutResult"] === "string" ? source["standoutResult"].slice(0, PANEL_NOTE_MAX_LENGTH) : "",
     };
   } catch { return null; }
 }

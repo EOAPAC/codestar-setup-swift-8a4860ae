@@ -1,4 +1,4 @@
-import { emptyQuickFacts, restoreQuickFacts, validateQuickFacts, type QuickFacts } from "./quick-facts";
+import { emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, restoreQuickFacts, validateQuickFacts, type QuickFacts } from "./quick-facts";
 import { hiddenEntryFields, INDUSTRIES, normalizeProfileUrl, orderCategories, paidCount, type SavedEntry } from "./entry-categories";
 
 export const HOME_ENTRY_PROGRESS_KEY = "ea-final-entry-v3";
@@ -92,7 +92,7 @@ export function restoreHomeEntryProgress(raw: string): HomeEntryProgress | null 
     }
     progress.selected = selectedHomeCategories(source["selected"].filter((value): value is string => typeof value === "string")).map((category) => category.id);
     progress.quickFacts = restoreQuickFacts(source["quickFacts"]);
-    if (typeof source["standoutResult"] === "string") progress.standoutResult = source["standoutResult"].slice(0, 160);
+    if (typeof source["standoutResult"] === "string") progress.standoutResult = source["standoutResult"].slice(0, PANEL_NOTE_MAX_LENGTH);
     if (typeof source["step"] === "number" && Number.isInteger(source["step"])) progress.step = Math.min(2, Math.max(0, source["step"]));
     if (["Social Impact Award", "Environmental Impact Award"].includes(String(source["impactTitle"]))) progress.impactTitle = String(source["impactTitle"]);
     return progress;
@@ -132,7 +132,7 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
     paidCount: count,
     quickFacts: progress.quickFacts,
     impactTitle: progress.impactTitle,
-    standoutResult: progress.standoutResult.slice(0, 160),
+    standoutResult: progress.standoutResult.slice(0, PANEL_NOTE_MAX_LENGTH),
   };
   return { fields, saved, destination: count ? "/complete" : "/thank-you" };
 }

@@ -36,6 +36,11 @@
 .home-entry-fact-category { color: var(--primary); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
 .home-entry-category-fact > p:last-child { font-size: 14px; line-height: 1.6; }
 .home-entry-notice { margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: var(--entry-notice-background); color: var(--entry-notice-foreground); font-size: 14px; line-height: 1.6; }
+/* The shared form bolds labels above long-answer boxes; this optional box keeps the regular label weight. */
+.home-entry .test-entry-field:has(textarea) label { font-weight: 500; margin-bottom: 4px; }
+/* Compact page sizing fixes long-answer boxes at a shorter height; this box stays five lines tall. */
+.home-entry .test-entry-field textarea.home-entry-panel-note { height: auto; min-height: 138px; }
+.home-entry-panel-help { color: var(--muted-foreground); font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
 .home-entry-counter { text-align: right; color: var(--muted-foreground); font-size: 12px; margin-top: 6px; }
 @keyframes home-fact-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 639px) {

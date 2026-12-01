@@ -20,4 +20,4 @@
 - Keep compact-presentation sizing behind its own root class and requested viewport ranges, regardless of which homepage serves it, so shared sections and first-screen rules do not inherit later section sizing treatments.
 - /homepage-v2 renders the self-contained EaHome page with FinalEntryForm in its portal; preserve the supplied markup, motion and stylesheet verbatim. / keeps the previous homepage presentation with its own HomeEntryForm so changes to the comparison page cannot alter the live entry flow.
 
-- Quick-facts options, validation, exclusive evidence choices and non-blocking eligibility notes live in a browser-safe content module shared by the homepage and saved-entry thank-you page to keep answers and explanations consistent.
+- Quick-facts options, validation, the optional panel-note length limit and non-blocking eligibility notes live in a browser-safe content module shared by the homepage and saved-entry thank-you page to keep answers and explanations consistent.

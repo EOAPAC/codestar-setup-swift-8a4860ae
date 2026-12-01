@@ -4,8 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { submitHubSpotLead } from "@/lib/hubspot.functions";
-import { CATEGORY_FACT_QUESTIONS, QUICK_FACT_QUESTIONS, shouldSendHomeEntry, toggleEvidence, type FactId } from "@/content/quick-facts";
+import { CATEGORY_FACT_QUESTIONS, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, shouldSendHomeEntry, type FactId } from "@/content/quick-facts";
 import { SAVED_ENTRY_KEY } from "@/content/entry-categories";
 import {
   emptyHomeEntryProgress,
@@ -37,7 +38,7 @@ function hasProgress(progress: HomeEntryProgress) {
   return progress.step > 0
     || progress.selected.length > 0
     || Object.values(progress.details).some(Boolean)
-    || Object.values(progress.quickFacts).some((value) => Array.isArray(value) ? value.length > 0 : Boolean(value))
+    || Object.values(progress.quickFacts).some(Boolean)
     || Boolean(progress.standoutResult)
     || Boolean(progress.impactTitle);
 }
@@ -184,14 +185,14 @@ export function HomeEntryForm() {
     </div>
   );
 
-  const factQuestion = (id: FactId | "evidence", question: string, options: readonly string[], help?: string) => (
+  const factQuestion = (id: FactId, question: string, options: readonly string[], help?: string) => (
     <fieldset className="home-entry-fact" aria-describedby={errors[id] ? `${uid}-${id}-error` : undefined}>
       <legend className="home-entry-score-name">{question}</legend>
       {help && <p className="home-entry-score-question">{help}</p>}
       <div className={`home-entry-score-buttons home-entry-fact-buttons${id === "team" ? " home-entry-team-buttons" : ""}`}>
         {options.map((value, index) => <label key={value} htmlFor={index === 0 ? `${uid}-${id}` : `${uid}-${id}-${index}`}>
-          <input id={index === 0 ? `${uid}-${id}` : `${uid}-${id}-${index}`} type={id === "evidence" ? "checkbox" : "radio"} name={`${uid}-${id}`} value={value} checked={id === "evidence" ? quickFacts.evidence.includes(value) : quickFacts[id] === value} aria-label={value} aria-invalid={Boolean(errors[id])} onChange={() => {
-            setProgress((previous) => ({ ...previous, quickFacts: { ...previous.quickFacts, [id]: id === "evidence" ? toggleEvidence(previous.quickFacts.evidence, value) : value } }));
+          <input id={index === 0 ? `${uid}-${id}` : `${uid}-${id}-${index}`} type="radio" name={`${uid}-${id}`} value={value} checked={quickFacts[id] === value} aria-label={value} aria-invalid={Boolean(errors[id])} onChange={() => {
+            setProgress((previous) => ({ ...previous, quickFacts: { ...previous.quickFacts, [id]: value } }));
             clearError(id);
           }} />
           <span aria-hidden="true">{value}</span>
@@ -264,19 +265,19 @@ export function HomeEntryForm() {
     </>;
   } else if (step === 2) {
     card = <>
-      {header("A few quick facts", "Tap what fits. No long answers. The panel checks these against your website.")}
+      {header("A few quick facts", "Tap what fits. We check your answers against the website or LinkedIn profile you gave us.")}
       {QUICK_FACT_QUESTIONS.map((question) => <div className="home-entry-fact-block" key={question.id}>
         {factQuestion(question.id, question.question, question.options, "help" in question ? question.help : undefined)}
         {CATEGORY_FACT_QUESTIONS.filter((extra) => extra.parent === question.id && selected.includes(extra.category)).map((extra) => <div className="home-entry-category-fact" key={extra.id}>
           <p className="home-entry-fact-category">For {HOME_ENTRY_CATEGORIES.find((category) => category.id === extra.category)?.name}</p>
           {factQuestion(extra.id, extra.question, extra.options)}
         </div>)}
-        {question.id === "revenue" && selected.includes("growth") && <div className="home-entry-category-fact"><p className="home-entry-fact-category">For Business Growth</p><p>This answer and your trading time are what the panel uses. Nothing more to tap.</p></div>}
       </div>)}
       <div className="test-entry-fields"><div className="test-entry-field">
-        <label htmlFor={`${uid}-standoutResult`}>Your standout result in one sentence (optional)</label>
-        <Input id={`${uid}-standoutResult`} placeholder="One sentence is enough." maxLength={160} value={progress.standoutResult} onChange={(event) => setProgress((previous) => ({ ...previous, standoutResult: event.target.value.slice(0, 160) }))} aria-describedby={`${uid}-standoutCounter`} />
-        <p className="home-entry-counter" id={`${uid}-standoutCounter`}>{progress.standoutResult.length} / 160</p>
+        <label htmlFor={`${uid}-standoutResult`}>Anything else you'd like the panel to know? (optional)</label>
+        <p className="home-entry-panel-help" id={`${uid}-standoutHelp`}>Your standout result, a recent win or what makes your business different. A few sentences is plenty.</p>
+        <Textarea className="home-entry-panel-note" id={`${uid}-standoutResult`} rows={5} maxLength={PANEL_NOTE_MAX_LENGTH} value={progress.standoutResult} onChange={(event) => setProgress((previous) => ({ ...previous, standoutResult: event.target.value.slice(0, PANEL_NOTE_MAX_LENGTH) }))} aria-describedby={`${uid}-standoutHelp ${uid}-standoutCounter`} />
+        <p className="home-entry-counter" id={`${uid}-standoutCounter`}>{progress.standoutResult.length.toLocaleString("en-US")} / {PANEL_NOTE_MAX_LENGTH.toLocaleString("en-US")}</p>
       </div></div>
       {submissionError && <p className="test-entry-error home-entry-submission-error" role="alert">{submissionError}</p>}
       {footer("Complete my application", confirm, <>Next, we save your entry and show your price on a secure payment page. By submitting, you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</>)}
