@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Prevent the generic thank-you confirmation from flashing before saved entry details load; mock Pay, reload and missing-entry visits verified at 1111px and 390px, five tests pass, no console errors.
 - [x] Rebuild /complete as a two-column payment layout with progress row, entry summary, preview-only mock checkout and record cards, and reduce /thank-you category cards to seal, name and title; 108 tests pass, desktop, 390px and 360px layouts, live-address mock hiding and payment link with email verified, no console errors. No payment made; prices, payment links, webhook and HubSpot unchanged.
 - [x] Replace homepage scores with quick facts and rebuild saved-entry thank-you variants; 97 tests pass, paid/free preview journeys send no HubSpot requests, all required answers and notes verified, saved progress/keyboard/reduced-motion/160-character limit checked, 360px and 390px layouts fit with no console errors. No live payment made; /complete, /homepage-v2, prices and payment links unchanged.
 - [x] Update the official homepage record to three statistics, stable trailing plus and stacked phone layout; five tests and five viewport checks pass, no console errors, and /homepage-v2 is unchanged.

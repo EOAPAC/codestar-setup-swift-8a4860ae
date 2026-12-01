@@ -23,9 +23,9 @@ export const Route = createFileRoute("/thank-you")({
 });
 
 function ThankYouPage() {
-  const [entry, setEntry] = useState<ThankYouEntry | null>(null);
+  const [entry, setEntry] = useState<ThankYouEntry | null | undefined>(undefined);
   useEffect(() => {
-    try { setEntry(readThankYouEntry(sessionStorage.getItem(SAVED_ENTRY_KEY))); } catch { /* A direct visit still shows the general confirmation. */ }
+    try { setEntry(readThankYouEntry(sessionStorage.getItem(SAVED_ENTRY_KEY))); } catch { setEntry(null); }
   }, []);
   const categories = entryCategories(entry);
   const single = categories.length === 1;
@@ -45,7 +45,8 @@ function ThankYouPage() {
         </div>
       </header>
 
-      <main className="entry-thank-you-main">
+      <main className="entry-thank-you-main" aria-busy={entry === undefined}>
+        {entry === undefined ? <div className="h-96" role="status"><span className="sr-only">Loading your entry.</span></div> : <>
         <div className="entry-thank-you-intro">
           <span className="entry-thank-you-tick"><Check size={24} aria-hidden="true" /></span>
           <h1>Thank you{entry?.firstName ? `, ${entry.firstName}` : ""}.</h1>
@@ -82,6 +83,7 @@ function ThankYouPage() {
           </dl>
         </section>
         <p className="entry-thank-you-contact">Questions about your entry? Email <a href="mailto:hello@entrepreneurawards.co">hello@entrepreneurawards.co</a></p>
+        </>}
       </main>
       <footer className="border-t border-border py-8">
         <div className="mx-auto max-w-6xl px-6">

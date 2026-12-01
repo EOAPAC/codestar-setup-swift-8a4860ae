@@ -23,3 +23,4 @@
 - Quick-facts options, validation, the optional panel-note length limit and non-blocking eligibility notes live in a browser-safe content module shared by the homepage and saved-entry thank-you page to keep answers and explanations consistent.
 - /complete and /thank-you read the saved entry through the shared browser-safe thank-you content helpers (category order, title if selected) and /complete reads the homepage statistics data, so both pages and the homepage stay in step; the mock checkout on /complete renders only off the production domain, decided after hydration so the live site never shows it.
 - Keep /complete payment destinations in the browser-safe complete-payment helper: mock checkout goes directly to /thank-you without payment or external writes, while live checkout retains the existing Stripe URL.
+- Keep /thank-you storage loading distinct from a missing entry so the generic confirmation never flashes before saved entry details load.
