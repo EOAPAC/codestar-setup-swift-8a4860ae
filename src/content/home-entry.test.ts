@@ -20,7 +20,8 @@ function completeProgress() {
     profile: "example.com",
     industry: "Technology and software",
   };
-  progress.quickFacts = { trading: "2 to 3 years", team: "5 to 19", revenue: "About the same", payingCustomers: "Yes" };
+  progress.quickFacts = { trading: "2 to 3 years", team: "5 to 19", revenue: "About the same" };
+  progress.scores = { originality: 4, traction: 3, standout: 5 };
   return progress;
 }
 
@@ -58,15 +59,12 @@ describe("homepage three-step entry", () => {
     assert.deepEqual(validateHomeEntryStep(progress, 1), {});
   });
 
-  it("requires three universal facts and paying customers only for New Business", () => {
+  it("requires three facts and three criteria scores, with no extra New Business question", () => {
     const progress = emptyHomeEntryProgress();
-    assert.deepEqual(Object.keys(validateHomeEntryStep(progress, 2)), ["trading", "team", "revenue"]);
+    assert.deepEqual(Object.keys(validateHomeEntryStep(progress, 2)), ["trading", "team", "revenue", "originality", "traction", "standout"]);
     const complete = completeProgress();
-    complete.selected = ["growth"];
-    complete.quickFacts.payingCustomers = "";
-    assert.deepEqual(validateHomeEntryStep(complete, 2), {});
     complete.selected = ["new"];
-    assert.deepEqual(validateHomeEntryStep(complete, 2), { payingCustomers: "Choose an answer to continue." });
+    assert.deepEqual(validateHomeEntryStep(complete, 2), {});
   });
 
   it("sends existing fields without scores or new quick-facts fields", () => {

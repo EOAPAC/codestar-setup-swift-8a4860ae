@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { submitHubSpotLead } from "@/lib/hubspot.functions";
-import { CATEGORY_FACT_QUESTIONS, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, shouldSendHomeEntry, type FactId } from "@/content/quick-facts";
+import { CRITERIA_SCORE_QUESTIONS, CRITERIA_SCORE_VALUES, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, shouldSendHomeEntry, type FactId } from "@/content/quick-facts";
 import { SAVED_ENTRY_KEY } from "@/content/entry-categories";
 import {
   emptyHomeEntryProgress,
@@ -39,6 +39,7 @@ function hasProgress(progress: HomeEntryProgress) {
     || progress.selected.length > 0
     || Object.values(progress.details).some(Boolean)
     || Object.values(progress.quickFacts).some(Boolean)
+    || Object.values(progress.scores).some(Boolean)
     || Boolean(progress.standoutResult)
     || Boolean(progress.impactTitle);
 }
@@ -57,7 +58,7 @@ export function HomeEntryForm() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
-  const { step, details, selected, quickFacts, impactTitle } = progress;
+  const { step, details, selected, quickFacts, scores, impactTitle } = progress;
   const categories = selectedHomeCategories(selected);
   const stepName = HOME_ENTRY_STEPS[step] ?? HOME_ENTRY_STEPS[0];
 
@@ -268,10 +269,26 @@ export function HomeEntryForm() {
       {header("A few quick facts", "Tap what fits. We check your answers against the website or LinkedIn profile you gave us.")}
       {QUICK_FACT_QUESTIONS.map((question) => <div className="home-entry-fact-block" key={question.id}>
         {factQuestion(question.id, question.question, question.options, "help" in question ? question.help : undefined)}
-        {CATEGORY_FACT_QUESTIONS.filter((extra) => extra.parent === question.id && selected.includes(extra.category)).map((extra) => <div className="home-entry-category-fact" key={extra.id}>
-          <p className="home-entry-fact-category">For {HOME_ENTRY_CATEGORIES.find((category) => category.id === extra.category)?.name}</p>
-          {factQuestion(extra.id, extra.question, extra.options)}
-        </div>)}
+      </div>)}
+      <div className="home-entry-score-intro">
+        <h4>Score yourself on our three criteria</h4>
+        <p>Tap a number from 1 to 5 for each one. The panel scores every entry on the same three.</p>
+      </div>
+      {CRITERIA_SCORE_QUESTIONS.map((question) => <div className="home-entry-fact-block" key={question.id}>
+        <fieldset className="home-entry-fact" aria-describedby={errors[question.id] ? `${uid}-${question.id}-error` : undefined}>
+          <legend><span className="home-entry-score-name">{question.name}</span><span className="home-entry-score-question">{question.question}</span></legend>
+          <div className="home-entry-score-buttons home-entry-criteria-buttons">
+            {CRITERIA_SCORE_VALUES.map((value) => <label key={value} htmlFor={value === 1 ? `${uid}-${question.id}` : `${uid}-${question.id}-${value}`}>
+              <input id={value === 1 ? `${uid}-${question.id}` : `${uid}-${question.id}-${value}`} type="radio" name={`${uid}-${question.id}`} value={value} checked={scores[question.id] === value} aria-label={`${question.name} ${value} out of 5`} aria-invalid={Boolean(errors[question.id])} onChange={() => {
+                setProgress((previous) => ({ ...previous, scores: { ...previous.scores, [question.id]: value } }));
+                clearError(question.id);
+              }} />
+              <span aria-hidden="true">{value}</span>
+            </label>)}
+          </div>
+          <div className="home-entry-score-ends" aria-hidden="true"><span>{question.left}</span><span>{question.right}</span></div>
+          {error(question.id)}
+        </fieldset>
       </div>)}
       <div className="test-entry-fields"><div className="test-entry-field">
         <label htmlFor={`${uid}-standoutResult`}>Anything else you'd like the panel to know? (optional)</label>

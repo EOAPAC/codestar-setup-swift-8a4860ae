@@ -1,28 +1,41 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { CATEGORY_FACT_QUESTIONS, emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, quickFactNotes, restoreQuickFacts, shouldSendHomeEntry, validateQuickFacts } from "./quick-facts";
+import { CRITERIA_SCORE_QUESTIONS, emptyCriteriaScores, emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, quickFactNotes, restoreCriteriaScores, restoreQuickFacts, shouldSendHomeEntry, validateCriteriaScores, validateQuickFacts } from "./quick-facts";
 import { emptyHomeEntryProgress, homeEntrySubmission, restoreHomeEntryProgress, validateHomeEntryStep } from "./home-entry";
 import { joinCategoryNames, readThankYouEntry } from "./entry-thank-you";
 
 function answeredFacts() {
-  return { ...emptyQuickFacts(), trading: "2 to 3 years", team: "5 to 19", revenue: "About the same", payingCustomers: "Yes" };
+  return { ...emptyQuickFacts(), trading: "2 to 3 years", team: "5 to 19", revenue: "About the same" };
 }
 
 describe("quick-facts rules", () => {
   it("asks everyone exactly three questions: trading time, team size and revenue", () => {
     assert.deepEqual(QUICK_FACT_QUESTIONS.map((question) => question.id), ["trading", "team", "revenue"]);
   });
-  it("keeps only the New Business question under trading", () => {
-    assert.deepEqual(CATEGORY_FACT_QUESTIONS.map(({ id, category, parent }) => ({ id, category, parent })), [{ id: "payingCustomers", category: "new", parent: "trading" }]);
+  it("asks how long the entrant has been in business and adds no category question", () => {
+    assert.equal(QUICK_FACT_QUESTIONS[0].question, "How long have you been in business?");
+    const progress = emptyHomeEntryProgress();
+    progress.selected = ["new"];
+    progress.quickFacts = answeredFacts();
+    progress.scores = { originality: 1, traction: 3, standout: 5 };
+    assert.deepEqual(validateHomeEntryStep(progress, 2), {});
+  });
+  it("scores the three published criteria from 1 to 5", () => {
+    assert.deepEqual(CRITERIA_SCORE_QUESTIONS.map((question) => question.name), ["Originality", "Traction", "A standout achievement"]);
+    assert.deepEqual(validateCriteriaScores({ originality: 1, traction: 5, standout: 3 }), {});
+    for (const score of [0, 6, 2.5]) assert.deepEqual(validateCriteriaScores({ originality: 3, traction: score, standout: 3 }), { traction: "Choose a score to continue." });
+    assert.deepEqual(Object.keys(validateCriteriaScores(emptyCriteriaScores())), ["originality", "traction", "standout"]);
+    assert.deepEqual(restoreCriteriaScores({ originality: 4, traction: 9, standout: "5" }), { originality: 4, traction: 0, standout: 0 });
   });
   it("completes Workplace Culture, Innovation and Impact with only universal answers and no optional note", () => {
     const progress = emptyHomeEntryProgress();
     progress.selected = ["workplace", "innovation", "impact"];
     progress.quickFacts = { ...emptyQuickFacts(), trading: "2 to 3 years", team: "5 to 19", revenue: "About the same" };
+    progress.scores = { originality: 3, traction: 3, standout: 3 };
     assert.deepEqual(validateHomeEntryStep(progress, 2), {});
     assert.equal(progress.standoutResult, "");
   });
-  for (const id of ["retention", "innovationUse", "impactMeasurement"] as const) {
+  for (const id of ["retention", "innovationUse", "impactMeasurement", "payingCustomers"] as const) {
     it(`drops the retired ${id} answer from restored progress and saved entries`, () => {
       const progress = emptyHomeEntryProgress();
       progress.quickFacts = { ...answeredFacts(), [id]: "Previously saved answer" };
@@ -37,50 +50,37 @@ describe("quick-facts rules", () => {
     it(`requires the universal ${id} answer`, () => {
       const facts = answeredFacts();
       facts[id] = "";
-      assert.deepEqual(validateQuickFacts(facts, []), { [id]: "Choose an answer to continue." });
-    });
-  }
-  for (const question of CATEGORY_FACT_QUESTIONS) {
-    it(`requires ${question.id} only for ${question.category}`, () => {
-      const facts = answeredFacts();
-      facts[question.id] = "";
-      assert.deepEqual(validateQuickFacts(facts, []), {});
-      assert.deepEqual(validateQuickFacts(facts, [question.category]), { [question.id]: "Choose an answer to continue." });
+      assert.deepEqual(validateQuickFacts(facts), { [id]: "Choose an answer to continue." });
     });
   }
   it("Business Growth adds no extra required question", () => {
-    assert.deepEqual(validateQuickFacts(answeredFacts(), ["growth"]), {});
+    assert.deepEqual(validateQuickFacts(answeredFacts()), {});
   });
   it("the optional panel box never blocks the step", () => {
     const progress = emptyHomeEntryProgress();
     progress.quickFacts = answeredFacts();
+    progress.scores = { originality: 2, traction: 2, standout: 2 };
     assert.deepEqual(validateHomeEntryStep(progress, 2), {});
   });
   for (const team of ["Just me", "2 to 4", "5 to 19", "20 to 99", "100+"]) {
     it(`Workplace Culture note checks team ${team} without blocking`, () => {
       const facts = { ...answeredFacts(), team };
       assert.equal(quickFactNotes(facts, ["workplace"]).length, ["Just me", "2 to 4"].includes(team) ? 1 : 0);
-      assert.deepEqual(validateQuickFacts(facts, ["workplace"]), {});
+      assert.deepEqual(validateQuickFacts(facts), {});
     });
   }
   for (const trading of ["Under 1 year", "1 to 2 years", "2 to 3 years", "3 to 5 years", "5+ years"]) {
     it(`Business Growth note checks trading ${trading} without blocking`, () => {
       const facts = { ...answeredFacts(), trading };
       assert.equal(quickFactNotes(facts, ["growth"]).length, ["Under 1 year", "1 to 2 years"].includes(trading) ? 1 : 0);
-      assert.deepEqual(validateQuickFacts(facts, ["growth"]), {});
+      assert.deepEqual(validateQuickFacts(facts), {});
     });
     it(`New Business note checks trading ${trading} without blocking`, () => {
       const facts = { ...answeredFacts(), trading };
       assert.equal(quickFactNotes(facts, ["new"]).length, ["3 to 5 years", "5+ years"].includes(trading) ? 1 : 0);
-      assert.deepEqual(validateQuickFacts(facts, ["new"]), {});
+      assert.deepEqual(validateQuickFacts(facts), {});
     });
   }
-  it("New Business with no paying customers shows a non-blocking note", () => {
-    const facts = { ...answeredFacts(), payingCustomers: "No" };
-    assert.equal(quickFactNotes(facts, ["new"])[0]?.parent, "payingCustomers");
-    assert.deepEqual(validateQuickFacts(facts, ["new"]), {});
-    assert.deepEqual(quickFactNotes(facts, []), []);
-  });
   for (const host of ["entrepreneurawards.co", "www.entrepreneurawards.co", "localhost", "codestar-setup-swift.lovable.app", "id-preview--test.lovable.app", "entrepreneurawards.co.test", "test.entrepreneurawards.co"]) {
     it(`allows HubSpot sends only on the production domain: ${host}`, () => {
       assert.equal(shouldSendHomeEntry(host), host === "entrepreneurawards.co" || host === "www.entrepreneurawards.co");
@@ -94,6 +94,7 @@ describe("quick-facts rules", () => {
     progress.quickFacts = answeredFacts();
     progress.impactTitle = "Environmental Impact Award";
     progress.standoutResult = "x".repeat(1010);
+    progress.scores = { originality: 4, traction: 2, standout: 5 };
     const submission = homeEntrySubmission(progress);
     const entry = readThankYouEntry(JSON.stringify(submission.saved));
     assert.ok(entry);
@@ -101,6 +102,7 @@ describe("quick-facts rules", () => {
     assert.equal(entry.paidCount, 2);
     assert.deepEqual(entry.categories, ["high-growth-founder", "impact-leader", "emerging-founder"]);
     assert.deepEqual(entry.quickFacts, progress.quickFacts);
+    assert.deepEqual(submission.saved.scores, { originality: 4, traction: 2, standout: 5 });
     assert.equal(entry.impactTitle, "Environmental Impact Award");
     assert.equal(entry.standoutResult.length, PANEL_NOTE_MAX_LENGTH);
     assert.equal(PANEL_NOTE_MAX_LENGTH, 1000);

@@ -1,4 +1,4 @@
-import { emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, restoreQuickFacts, validateQuickFacts, type QuickFacts } from "./quick-facts";
+import { emptyCriteriaScores, emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, restoreCriteriaScores, restoreQuickFacts, validateCriteriaScores, validateQuickFacts, type CriteriaScores, type QuickFacts } from "./quick-facts";
 import { hiddenEntryFields, INDUSTRIES, normalizeProfileUrl, orderCategories, paidCount, type SavedEntry } from "./entry-categories";
 
 export const HOME_ENTRY_PROGRESS_KEY = "ea-final-entry-v3";
@@ -19,6 +19,7 @@ export type HomeEntryProgress = {
   details: HomeEntryDetails;
   selected: HomeCategoryId[];
   quickFacts: QuickFacts;
+  scores: CriteriaScores;
   standoutResult: string;
   impactTitle: string;
 };
@@ -31,6 +32,7 @@ export function emptyHomeEntryProgress(): HomeEntryProgress {
     details: { firstName: "", lastName: "", email: "", company: "", profile: "", industry: "" },
     selected: [],
     quickFacts: emptyQuickFacts(),
+    scores: emptyCriteriaScores(),
     standoutResult: "",
     impactTitle: "",
   };
@@ -62,7 +64,7 @@ export function validateHomeEntryStep(progress: HomeEntryProgress, step: number)
     }
   }
   if (step === 2) {
-    Object.assign(errors, validateQuickFacts(progress.quickFacts, progress.selected));
+    Object.assign(errors, validateQuickFacts(progress.quickFacts), validateCriteriaScores(progress.scores));
   }
   if (step === 0) {
     const labels = { firstName: "your first name", lastName: "your last name", email: "your email address", profile: "your LinkedIn profile or website", industry: "your industry" };
@@ -92,6 +94,7 @@ export function restoreHomeEntryProgress(raw: string): HomeEntryProgress | null 
     }
     progress.selected = selectedHomeCategories(source["selected"].filter((value): value is string => typeof value === "string")).map((category) => category.id);
     progress.quickFacts = restoreQuickFacts(source["quickFacts"]);
+    progress.scores = restoreCriteriaScores(source["scores"]);
     if (typeof source["standoutResult"] === "string") progress.standoutResult = source["standoutResult"].slice(0, PANEL_NOTE_MAX_LENGTH);
     if (typeof source["step"] === "number" && Number.isInteger(source["step"])) progress.step = Math.min(2, Math.max(0, source["step"]));
     if (["Social Impact Award", "Environmental Impact Award"].includes(String(source["impactTitle"]))) progress.impactTitle = String(source["impactTitle"]);
@@ -125,7 +128,7 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
   for (const [name, value] of Object.entries(hidden)) fields.push({ name, value });
 
   const count = paidCount(selected);
-  const saved: SavedEntry & { quickFacts: QuickFacts; impactTitle: string; standoutResult: string } = {
+  const saved: SavedEntry & { quickFacts: QuickFacts; scores: CriteriaScores; impactTitle: string; standoutResult: string } = {
     firstName: progress.details.firstName.trim(),
     lastName: progress.details.lastName.trim(),
     company: progress.details.company.trim(),
@@ -133,6 +136,7 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
     categories: selected,
     paidCount: count,
     quickFacts: restoreQuickFacts(progress.quickFacts),
+    scores: restoreCriteriaScores(progress.scores),
     impactTitle: progress.impactTitle,
     standoutResult: progress.standoutResult.slice(0, PANEL_NOTE_MAX_LENGTH),
   };

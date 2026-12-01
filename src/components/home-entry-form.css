@@ -32,6 +32,10 @@
 .home-entry-fact-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
 .home-entry-team-buttons { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .home-entry-fact-buttons label > span { padding: 10px 8px; font-size: 14px; text-align: center; line-height: 1.4; overflow-wrap: anywhere; height: 100%; }
+.home-entry-criteria-buttons { margin-top: 14px; }
+.home-entry-score-intro { margin: 0 36px 22px; padding-top: 26px; border-top: 1px solid var(--border); }
+.home-entry-score-intro h4 { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.home-entry-score-intro p { margin-top: 5px; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
 .home-entry-category-fact { margin-top: 16px; padding: 18px; border-radius: 6px; background: var(--test-selected); animation: home-fact-in 180ms ease-out; }
 .home-entry-fact-category { color: var(--primary); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
 .home-entry-category-fact > p:last-child { font-size: 14px; line-height: 1.6; }
@@ -45,6 +49,7 @@
 @keyframes home-fact-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 639px) {
   .home-entry-fact-block { padding: 0 20px 26px; }
+  .home-entry-score-intro { margin: 0 20px 20px; padding-top: 24px; }
   .home-entry-fact-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-entry-category-fact { padding: 14px; }
 }
