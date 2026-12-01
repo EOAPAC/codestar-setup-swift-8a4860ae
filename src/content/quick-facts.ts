@@ -6,18 +6,15 @@ export const QUICK_FACT_QUESTIONS = [
 
 export const CATEGORY_FACT_QUESTIONS = [
   { id: "payingCustomers", category: "new", parent: "trading", question: "Do you have paying customers?", options: ["Yes", "No"] },
-  { id: "retention", category: "workplace", parent: "team", question: "How long does the average person stay?", options: ["Under 1 year", "1 to 2 years", "2 to 5 years", "5+ years"] },
-  { id: "innovationUse", category: "innovation", parent: "revenue", question: "Is it already used by paying customers?", options: ["Not yet", "A few", "It's core to what we sell"] },
-  { id: "impactMeasurement", category: "impact", parent: "revenue", question: "How do you measure it?", options: ["Not yet", "Our own tracking", "A published report", "Independently verified"] },
 ] as const;
 
-export type FactId = "trading" | "team" | "revenue" | "payingCustomers" | "retention" | "innovationUse" | "impactMeasurement";
+export type FactId = "trading" | "team" | "revenue" | "payingCustomers";
 export type QuickFacts = Record<FactId, string>;
 
 export const PANEL_NOTE_MAX_LENGTH = 1000;
 
 export function emptyQuickFacts(): QuickFacts {
-  return { trading: "", team: "", revenue: "", payingCustomers: "", retention: "", innovationUse: "", impactMeasurement: "" };
+  return { trading: "", team: "", revenue: "", payingCustomers: "" };
 }
 
 export function restoreQuickFacts(value: unknown): QuickFacts {

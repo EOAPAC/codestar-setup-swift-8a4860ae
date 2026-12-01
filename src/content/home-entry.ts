@@ -132,7 +132,7 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
     email: progress.details.email.trim(),
     categories: selected,
     paidCount: count,
-    quickFacts: progress.quickFacts,
+    quickFacts: restoreQuickFacts(progress.quickFacts),
     impactTitle: progress.impactTitle,
     standoutResult: progress.standoutResult.slice(0, PANEL_NOTE_MAX_LENGTH),
   };

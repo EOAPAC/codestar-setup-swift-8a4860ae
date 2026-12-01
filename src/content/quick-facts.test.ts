@@ -5,16 +5,34 @@ import { emptyHomeEntryProgress, homeEntrySubmission, restoreHomeEntryProgress, 
 import { joinCategoryNames, readThankYouEntry } from "./entry-thank-you";
 
 function answeredFacts() {
-  return { ...emptyQuickFacts(), trading: "2 to 3 years", team: "5 to 19", revenue: "About the same", payingCustomers: "Yes", retention: "2 to 5 years", innovationUse: "A few", impactMeasurement: "Our own tracking" };
+  return { ...emptyQuickFacts(), trading: "2 to 3 years", team: "5 to 19", revenue: "About the same", payingCustomers: "Yes" };
 }
 
 describe("quick-facts rules", () => {
   it("asks everyone exactly three questions: trading time, team size and revenue", () => {
     assert.deepEqual(QUICK_FACT_QUESTIONS.map((question) => question.id), ["trading", "team", "revenue"]);
   });
-  it("shows Innovation then Social or Environmental Impact under the revenue question", () => {
-    assert.deepEqual(CATEGORY_FACT_QUESTIONS.filter((question) => question.parent === "revenue").map((question) => question.category), ["innovation", "impact"]);
+  it("keeps only the New Business question under trading", () => {
+    assert.deepEqual(CATEGORY_FACT_QUESTIONS.map(({ id, category, parent }) => ({ id, category, parent })), [{ id: "payingCustomers", category: "new", parent: "trading" }]);
   });
+  it("completes Workplace Culture, Innovation and Impact with only universal answers and no optional note", () => {
+    const progress = emptyHomeEntryProgress();
+    progress.selected = ["workplace", "innovation", "impact"];
+    progress.quickFacts = { ...emptyQuickFacts(), trading: "2 to 3 years", team: "5 to 19", revenue: "About the same" };
+    assert.deepEqual(validateHomeEntryStep(progress, 2), {});
+    assert.equal(progress.standoutResult, "");
+  });
+  for (const id of ["retention", "innovationUse", "impactMeasurement"] as const) {
+    it(`drops the retired ${id} answer from restored progress and saved entries`, () => {
+      const progress = emptyHomeEntryProgress();
+      progress.quickFacts = { ...answeredFacts(), [id]: "Previously saved answer" };
+      const restored = restoreHomeEntryProgress(JSON.stringify(progress));
+      assert.ok(restored);
+      assert.equal(id in restored.quickFacts, false);
+      assert.equal(id in homeEntrySubmission(progress).saved.quickFacts, false);
+      assert.deepEqual(restored.quickFacts, answeredFacts());
+    });
+  }
   for (const id of ["trading", "team", "revenue"] as const) {
     it(`requires the universal ${id} answer`, () => {
       const facts = answeredFacts();
