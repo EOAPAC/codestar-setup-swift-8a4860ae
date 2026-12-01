@@ -127,6 +127,8 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
   const count = paidCount(selected);
   const saved: SavedEntry & { quickFacts: QuickFacts; impactTitle: string; standoutResult: string } = {
     firstName: progress.details.firstName.trim(),
+    lastName: progress.details.lastName.trim(),
+    company: progress.details.company.trim(),
     email: progress.details.email.trim(),
     categories: selected,
     paidCount: count,

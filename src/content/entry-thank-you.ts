@@ -4,13 +4,30 @@ import { PANEL_NOTE_MAX_LENGTH, restoreQuickFacts, type QuickFacts } from "./qui
 
 export type ThankYouEntry = SavedEntry & { quickFacts: QuickFacts; impactTitle: string; standoutResult: string };
 
-export const CATEGORY_REVIEW = {
-  growth: { shortTitle: "Business Growth", looksAt: "How long you have been trading and how your revenue has changed against a year ago.", wouldHelp: "A public figure, case study or press mention about your growth." },
-  innovation: { shortTitle: "Innovation", looksAt: "What you introduced, whether paying customers already use it, and what changed for them.", wouldHelp: "A product page, demo or customer story that shows it in use." },
-  workplace: { shortTitle: "Workplace Culture", looksAt: "Your team size, how long people stay and what makes it a better place to work. It is for teams of five or more.", wouldHelp: "Employee reviews, a careers page or retention figures you can share." },
-  impact: { shortTitle: "Impact", looksAt: "Who or what benefits, what changed, and how you measure it.", wouldHelp: "An impact report, a partner statement or published figures." },
-  new: { shortTitle: "New Business", looksAt: "That you started trading in the last three years, have paying customers, and what you have built since.", wouldHelp: "Customer reviews or a link that shows you are trading." },
+export type ThankYouCategory = (typeof HOME_ENTRY_CATEGORIES)[number];
+
+/** Short names printed on the seal for each category. */
+export const CATEGORY_SEAL_TITLE = {
+  growth: "Business Growth",
+  innovation: "Innovation",
+  workplace: "Workplace Culture",
+  impact: "Impact",
+  new: "New Business",
 } as const;
+
+/** The award title shown on the payment and thank-you pages; Impact uses the entrant's own choice once made. */
+export function titleIfSelected(category: ThankYouCategory, impactTitle: string): string {
+  return category.id === "impact" && impactTitle ? impactTitle : category.title;
+}
+
+export function sealTitle(category: ThankYouCategory, impactTitle: string): string {
+  return category.id === "impact" && impactTitle ? impactTitle.replace(" Award", "") : CATEGORY_SEAL_TITLE[category.id];
+}
+
+/** Selected categories in the order the entry form lists them. */
+export function entryCategories(entry: Pick<SavedEntry, "categories"> | null | undefined): ThankYouCategory[] {
+  return HOME_ENTRY_CATEGORIES.filter((category) => entry?.categories.includes(category.value));
+}
 
 export function readThankYouEntry(raw: string | null): ThankYouEntry | null {
   if (!raw) return null;
@@ -22,7 +39,10 @@ export function readThankYouEntry(raw: string | null): ThankYouEntry | null {
     const categories = HOME_ENTRY_CATEGORIES.filter((category) => source["categories"] instanceof Array && source["categories"].includes(category.value)).map((category) => category.value);
     if (!categories.length) return null;
     return {
-      firstName: source["firstName"].trim(), email: source["email"], categories, paidCount: paidCount(categories),
+      firstName: source["firstName"].trim(),
+      lastName: typeof source["lastName"] === "string" ? source["lastName"].trim() : "",
+      company: typeof source["company"] === "string" ? source["company"].trim() : "",
+      email: source["email"], categories, paidCount: paidCount(categories),
       quickFacts: restoreQuickFacts(source["quickFacts"]),
       impactTitle: ["Social Impact Award", "Environmental Impact Award"].includes(String(source["impactTitle"])) ? String(source["impactTitle"]) : "",
       standoutResult: typeof source["standoutResult"] === "string" ? source["standoutResult"].slice(0, PANEL_NOTE_MAX_LENGTH) : "",

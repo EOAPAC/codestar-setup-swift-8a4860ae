@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current
+- [x] Rebuild /complete as a two-column payment layout with progress row, entry summary, preview-only mock checkout and record cards, and reduce /thank-you category cards to seal, name and title; 108 tests pass, desktop, 390px and 360px layouts, live-address mock hiding and payment link with email verified, no console errors. No payment made; prices, payment links, webhook and HubSpot unchanged.
 - [x] Replace homepage scores with quick facts and rebuild saved-entry thank-you variants; 97 tests pass, paid/free preview journeys send no HubSpot requests, all required answers and notes verified, saved progress/keyboard/reduced-motion/160-character limit checked, 360px and 390px layouts fit with no console errors. No live payment made; /complete, /homepage-v2, prices and payment links unchanged.
 - [x] Update the official homepage record to three statistics, stable trailing plus and stacked phone layout; five tests and five viewport checks pass, no console errors, and /homepage-v2 is unchanged.
 - [x] Reorder only the homepage entry steps to About you, Categories and Score yourself; specified homepage/FAQ copy updated, 28 tests passed, earlier-step error routing and real paid/free submissions verified, phone steps fit and console has no errors. No payment made; /complete, /homepage-v2, submission fields and payment links unchanged.

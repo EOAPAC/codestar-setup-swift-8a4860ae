@@ -21,3 +21,4 @@
 - /homepage-v2 renders the self-contained EaHome page with FinalEntryForm in its portal; preserve the supplied markup, motion and stylesheet verbatim. / keeps the previous homepage presentation with its own HomeEntryForm so changes to the comparison page cannot alter the live entry flow.
 
 - Quick-facts options, validation, the optional panel-note length limit and non-blocking eligibility notes live in a browser-safe content module shared by the homepage and saved-entry thank-you page to keep answers and explanations consistent.
+- /complete and /thank-you read the saved entry through the shared browser-safe thank-you content helpers (category order, title if selected) and /complete reads the homepage statistics data, so both pages and the homepage stay in step; the mock checkout on /complete renders only off the production domain, decided after hydration so the live site never shows it.

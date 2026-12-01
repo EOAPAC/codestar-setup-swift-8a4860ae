@@ -115,7 +115,8 @@ export function hiddenEntryFields(selected: readonly string[]) {
 
 export const SAVED_ENTRY_KEY = "ea-entry";
 
-export type SavedEntry = { firstName: string; email: string; categories: string[]; paidCount: number };
+// lastName and company are optional so entries saved before they were added still read.
+export type SavedEntry = { firstName: string; lastName?: string; company?: string; email: string; categories: string[]; paidCount: number };
 
 export function checkoutUrl(paid: number, email: string) {
   const link = paymentLinkFor(paid);
