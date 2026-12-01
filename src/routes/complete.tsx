@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { WinnerSeal } from "@/components/winner-seal";
-import { SAVED_ENTRY_KEY, amountDue, checkoutUrl } from "@/content/entry-categories";
+import { SAVED_ENTRY_KEY, amountDue } from "@/content/entry-categories";
+import { completePaymentDestination } from "@/content/complete-payment";
 import { entryCategories, readThankYouEntry, titleIfSelected, type ThankYouEntry } from "@/content/entry-thank-you";
 import { HOME_ENTRY_STEPS } from "@/content/home-entry";
 import { shouldSendHomeEntry } from "@/content/quick-facts";
@@ -129,7 +130,7 @@ function CompleteContent({ entry, showMock }: { entry: ThankYouEntry; showMock: 
   const rows = [["Name", name], ["Business", entry.company ?? ""], ["Email", entry.email]].filter(([, value]) => value);
   const payButton = (
     <Button asChild size="lg" className="w-full">
-      <a href={checkoutUrl(entry.paidCount, entry.email)}>Pay {total}</a>
+      <a href={completePaymentDestination(showMock, entry.paidCount, entry.email)}>Pay {total}</a>
     </Button>
   );
 
