@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { CRITERIA_SCORE_QUESTIONS, emptyCriteriaScores, emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, quickFactNotes, restoreCriteriaScores, restoreQuickFacts, shouldSendHomeEntry, validateCriteriaScores, validateQuickFacts } from "./quick-facts";
+import { CRITERIA_SCORE_QUESTIONS, emptyCriteriaScores, emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, quickFactNotes, restoreCriteriaScores, restoreQuickFacts, shouldSendHomeEntry, validateCriteriaScores, validateQuickFacts, validateStandoutAchievement } from "./quick-facts";
 import { emptyHomeEntryProgress, homeEntrySubmission, restoreHomeEntryProgress, validateHomeEntryStep } from "./home-entry";
 import { joinCategoryNames, readThankYouEntry } from "./entry-thank-you";
 
@@ -17,21 +17,31 @@ describe("quick-facts rules", () => {
     const progress = emptyHomeEntryProgress();
     progress.selected = ["new"];
     progress.quickFacts = answeredFacts();
-    progress.scores = { originality: 1, traction: 3, standout: 5 };
+    progress.scores = { originality: 1, traction: 3 };
+    progress.standoutAchievement = "Won our first national contract.";
     assert.deepEqual(validateHomeEntryStep(progress, 2), {});
   });
-  it("scores the three published criteria from 1 to 5", () => {
-    assert.deepEqual(CRITERIA_SCORE_QUESTIONS.map((question) => question.name), ["Originality", "Traction", "A standout achievement"]);
-    assert.deepEqual(validateCriteriaScores({ originality: 1, traction: 5, standout: 3 }), {});
-    for (const score of [0, 6, 2.5]) assert.deepEqual(validateCriteriaScores({ originality: 3, traction: score, standout: 3 }), { traction: "Choose a score to continue." });
-    assert.deepEqual(Object.keys(validateCriteriaScores(emptyCriteriaScores())), ["originality", "traction", "standout"]);
-    assert.deepEqual(restoreCriteriaScores({ originality: 4, traction: 9, standout: "5" }), { originality: 4, traction: 0, standout: 0 });
+  it("scores Originality and Traction from 1 to 5", () => {
+    assert.deepEqual(CRITERIA_SCORE_QUESTIONS.map((question) => question.name), ["Originality", "Traction"]);
+    assert.deepEqual(validateCriteriaScores({ originality: 1, traction: 5 }), {});
+    for (const score of [0, 6, 2.5]) assert.deepEqual(validateCriteriaScores({ originality: 3, traction: score }), { traction: "Choose a score to continue." });
+    assert.deepEqual(Object.keys(validateCriteriaScores(emptyCriteriaScores())), ["originality", "traction"]);
+    assert.deepEqual(restoreCriteriaScores({ originality: 4, traction: 9, standout: 5 }), { originality: 4, traction: 0 });
+  });
+  it("asks for the standout achievement in the entrant's own words", () => {
+    assert.deepEqual(validateStandoutAchievement("Won our first national contract."), {});
+    for (const blank of ["", "   \n"]) assert.deepEqual(validateStandoutAchievement(blank), { standout: "Tell us about your standout achievement to continue." });
+    const progress = emptyHomeEntryProgress();
+    progress.standoutAchievement = "y".repeat(1010);
+    assert.equal(restoreHomeEntryProgress(JSON.stringify(progress))?.standoutAchievement.length, 1000);
+    assert.equal(homeEntrySubmission(progress).saved.standoutAchievement.length, 1000);
   });
   it("completes Workplace Culture, Innovation and Impact with only universal answers and no optional note", () => {
     const progress = emptyHomeEntryProgress();
     progress.selected = ["workplace", "innovation", "impact"];
     progress.quickFacts = { ...emptyQuickFacts(), trading: "2 to 3 years", team: "5 to 19", revenue: "About the same" };
-    progress.scores = { originality: 3, traction: 3, standout: 3 };
+    progress.scores = { originality: 3, traction: 3 };
+    progress.standoutAchievement = "Kept every employee for three years.";
     assert.deepEqual(validateHomeEntryStep(progress, 2), {});
     assert.equal(progress.standoutResult, "");
   });
@@ -59,7 +69,8 @@ describe("quick-facts rules", () => {
   it("the optional panel box never blocks the step", () => {
     const progress = emptyHomeEntryProgress();
     progress.quickFacts = answeredFacts();
-    progress.scores = { originality: 2, traction: 2, standout: 2 };
+    progress.scores = { originality: 2, traction: 2 };
+    progress.standoutAchievement = "Opened a second site.";
     assert.deepEqual(validateHomeEntryStep(progress, 2), {});
   });
   for (const team of ["Just me", "2 to 4", "5 to 19", "20 to 99", "100+"]) {
@@ -94,7 +105,8 @@ describe("quick-facts rules", () => {
     progress.quickFacts = answeredFacts();
     progress.impactTitle = "Environmental Impact Award";
     progress.standoutResult = "x".repeat(1010);
-    progress.scores = { originality: 4, traction: 2, standout: 5 };
+    progress.scores = { originality: 4, traction: 2 };
+    progress.standoutAchievement = " Doubled exports. ";
     const submission = homeEntrySubmission(progress);
     const entry = readThankYouEntry(JSON.stringify(submission.saved));
     assert.ok(entry);
@@ -102,7 +114,8 @@ describe("quick-facts rules", () => {
     assert.equal(entry.paidCount, 2);
     assert.deepEqual(entry.categories, ["high-growth-founder", "impact-leader", "emerging-founder"]);
     assert.deepEqual(entry.quickFacts, progress.quickFacts);
-    assert.deepEqual(submission.saved.scores, { originality: 4, traction: 2, standout: 5 });
+    assert.deepEqual(submission.saved.scores, { originality: 4, traction: 2 });
+    assert.equal(submission.saved.standoutAchievement, "Doubled exports.");
     assert.equal(entry.impactTitle, "Environmental Impact Award");
     assert.equal(entry.standoutResult.length, PANEL_NOTE_MAX_LENGTH);
     assert.equal(PANEL_NOTE_MAX_LENGTH, 1000);

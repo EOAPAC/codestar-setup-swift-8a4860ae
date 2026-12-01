@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { submitHubSpotLead } from "@/lib/hubspot.functions";
-import { CRITERIA_SCORE_QUESTIONS, CRITERIA_SCORE_VALUES, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, shouldSendHomeEntry, type FactId } from "@/content/quick-facts";
+import { CRITERIA_SCORE_QUESTIONS, CRITERIA_SCORE_VALUES, PANEL_NOTE_MAX_LENGTH, QUICK_FACT_QUESTIONS, shouldSendHomeEntry, STANDOUT_ACHIEVEMENT, type FactId } from "@/content/quick-facts";
 import { SAVED_ENTRY_KEY } from "@/content/entry-categories";
 import {
   emptyHomeEntryProgress,
@@ -40,6 +40,7 @@ function hasProgress(progress: HomeEntryProgress) {
     || Object.values(progress.details).some(Boolean)
     || Object.values(progress.quickFacts).some(Boolean)
     || Object.values(progress.scores).some(Boolean)
+    || Boolean(progress.standoutAchievement)
     || Boolean(progress.standoutResult)
     || Boolean(progress.impactTitle);
 }
@@ -271,8 +272,8 @@ export function HomeEntryForm() {
         {factQuestion(question.id, question.question, question.options, "help" in question ? question.help : undefined)}
       </div>)}
       <div className="home-entry-score-intro">
-        <h4>Score yourself on our three criteria</h4>
-        <p>Tap a number from 1 to 5 for each one. The panel scores every entry on the same three.</p>
+        <h4>Our three criteria</h4>
+        <p>Tap a number from 1 to 5 for the first two, then tell us about your standout achievement. The panel reads every entry against the same three.</p>
       </div>
       {CRITERIA_SCORE_QUESTIONS.map((question) => <div className="home-entry-fact-block" key={question.id}>
         <fieldset className="home-entry-fact" aria-describedby={errors[question.id] ? `${uid}-${question.id}-error` : undefined}>
@@ -290,6 +291,16 @@ export function HomeEntryForm() {
           {error(question.id)}
         </fieldset>
       </div>)}
+      <div className="home-entry-fact-block"><div className="test-entry-field home-entry-standout">
+        <label htmlFor={`${uid}-standout`}>{STANDOUT_ACHIEVEMENT.name}</label>
+        <p className="home-entry-score-question" id={`${uid}-standoutQuestion`}>{STANDOUT_ACHIEVEMENT.question}</p>
+        <Textarea className="home-entry-panel-note" id={`${uid}-standout`} rows={5} required maxLength={PANEL_NOTE_MAX_LENGTH} value={progress.standoutAchievement} aria-invalid={Boolean(errors["standout"])} aria-describedby={`${uid}-standoutQuestion ${uid}-standoutAchievementCounter${errors["standout"] ? ` ${uid}-standout-error` : ""}`} onChange={(event) => {
+          setProgress((previous) => ({ ...previous, standoutAchievement: event.target.value.slice(0, PANEL_NOTE_MAX_LENGTH) }));
+          clearError("standout");
+        }} />
+        <p className="home-entry-counter" id={`${uid}-standoutAchievementCounter`}>{progress.standoutAchievement.length.toLocaleString("en-US")} / {PANEL_NOTE_MAX_LENGTH.toLocaleString("en-US")}</p>
+        {error("standout")}
+      </div></div>
       <div className="test-entry-fields"><div className="test-entry-field">
         <label htmlFor={`${uid}-standoutResult`}>Anything else you'd like the panel to know? (optional)</label>
         <p className="home-entry-panel-help" id={`${uid}-standoutHelp`}>Your standout result, a recent win or what makes your business different. A few sentences is plenty.</p>

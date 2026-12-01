@@ -9,8 +9,9 @@ export type FactId = "trading" | "team" | "revenue";
 export const CRITERIA_SCORE_QUESTIONS = [
   { id: "originality", name: "Originality", question: "How different is your approach from others in your field?", left: "Much the same", right: "Nothing else like it" },
   { id: "traction", name: "Traction", question: "How much real progress can you show from the last 12 months?", left: "Early signs", right: "Clear, measurable results" },
-  { id: "standout", name: "A standout achievement", question: "How hard was the one thing you're proudest of?", left: "Fairly routine", right: "Most people would call it hard" },
 ] as const;
+// The third criterion is answered in the entrant's own words rather than scored.
+export const STANDOUT_ACHIEVEMENT = { id: "standout", name: "A standout achievement", question: "What is the one thing you're proudest of, and what made it hard?" } as const;
 export const CRITERIA_SCORE_VALUES = [1, 2, 3, 4, 5] as const;
 
 export type CriteriaScoreId = (typeof CRITERIA_SCORE_QUESTIONS)[number]["id"];
@@ -22,7 +23,7 @@ function isCriteriaScore(value: unknown): value is number {
 }
 
 export function emptyCriteriaScores(): CriteriaScores {
-  return { originality: 0, traction: 0, standout: 0 };
+  return { originality: 0, traction: 0 };
 }
 
 export function restoreCriteriaScores(value: unknown): CriteriaScores {
@@ -77,6 +78,10 @@ export function quickFactNotes(facts: QuickFacts, selected: readonly string[]) {
   if (selected.includes("growth") && ["Under 1 year", "1 to 2 years"].includes(facts.trading)) notes.push({ category: "growth", parent: "trading", text: "Business Growth needs at least two years of trading. You can untick it on step 2." });
   if (selected.includes("new") && ["3 to 5 years", "5+ years"].includes(facts.trading)) notes.push({ category: "new", parent: "trading", text: "New Business is for businesses that started trading in the last three years. You can untick it on step 2." });
   return notes;
+}
+
+export function validateStandoutAchievement(answer: string): Record<string, string> {
+  return answer.trim() ? {} : { [STANDOUT_ACHIEVEMENT.id]: "Tell us about your standout achievement to continue." };
 }
 
 export function shouldSendHomeEntry(hostname: string): boolean {

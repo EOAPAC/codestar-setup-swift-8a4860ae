@@ -33,6 +33,8 @@
 .home-entry-team-buttons { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .home-entry-fact-buttons label > span { padding: 10px 8px; font-size: 14px; text-align: center; line-height: 1.4; overflow-wrap: anywhere; height: 100%; }
 .home-entry-criteria-buttons { margin-top: 14px; }
+.home-entry .test-entry-field.home-entry-standout label { margin-bottom: 0; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.home-entry-standout textarea { margin-top: 14px; }
 .home-entry-score-intro { margin: 0 36px 22px; padding-top: 26px; border-top: 1px solid var(--border); }
 .home-entry-score-intro h4 { font-size: 16px; font-weight: 700; line-height: 1.5; }
 .home-entry-score-intro p { margin-top: 5px; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
