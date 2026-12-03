@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { FileCheck } from "lucide-react";
+import { FileCheck, ReceiptText } from "lucide-react";
 import { EntryCheckout } from "@/components/entry-checkout";
 import { SAVED_ENTRY_KEY, amountDue, checkoutUrl, orderCategories, paidCount, type SavedEntry } from "@/content/entry-categories";
 import { homeEntryCategoryName } from "@/content/home-entry";
+import { STRIPE_JS_URL } from "@/lib/stripe-js-url";
 
 export const Route = createFileRoute("/complete")({
   head: () => ({
@@ -31,6 +32,8 @@ export const Route = createFileRoute("/complete")({
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
+    // Fetch Stripe.js while the page itself is still loading; the checkout picks it up from the cache.
+    links: [{ rel: "preload", as: "script", href: STRIPE_JS_URL }],
   }),
   component: CompletePage,
 });
@@ -62,8 +65,8 @@ function CompletePage() {
     <div className="min-h-screen bg-background font-sans text-foreground antialiased">
       <SiteNav hideCategoriesLink />
 
-      <main className="mx-auto max-w-3xl px-6 py-16 md:py-24">
-        <div className="text-center">
+      <main className={`mx-auto max-w-3xl px-6 py-16 md:py-24${missing ? "" : " lg:max-w-[65rem]"}`}>
+        <div className={missing ? "text-center" : "text-center lg:text-left"}>
           <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
             Complete your application
           </h1>
@@ -77,15 +80,16 @@ function CompletePage() {
               </Button>
             </>
           ) : (
-            entry && <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
+            entry && <p className="mx-auto mt-4 max-w-xl text-base lg:mx-0 text-muted-foreground md:text-lg">
               Thanks, {entry.firstName}. Your entry is saved. Pay below to send it to the panel.
             </p>
           )}
         </div>
 
         {!missing && (
-          <>
-            <div className="mt-10 rounded-2xl border border-border bg-secondary/30 p-6 text-sm leading-relaxed text-muted-foreground md:p-8">
+          // Each card is rendered once and placed by grid area, so phones get entry, payment, covers without a second checkout.
+          <div className="mt-10 grid grid-cols-1 gap-8 [grid-template-areas:'entry'_'payment'_'covers'] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:grid-rows-[auto_1fr] lg:[grid-template-areas:'entry_payment'_'covers_payment']">
+            <div className="min-w-0 self-start rounded-2xl border border-border bg-secondary/30 p-6 [grid-area:covers] text-sm leading-relaxed text-muted-foreground md:p-8">
               <div className="flex items-start gap-4">
                 <div className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                   <FileCheck className="h-5 w-5" aria-hidden="true" />
@@ -99,10 +103,14 @@ function CompletePage() {
               </div>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-border bg-card p-6 md:p-10">
+            <section aria-labelledby="entry-heading" className="min-w-0 rounded-2xl border border-border bg-card p-6 [grid-area:entry] md:p-10">
+              <h2 id="entry-heading" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <ReceiptText className="h-4 w-4" aria-hidden="true" />
+                Your entry
+              </h2>
               {entry ? (
                 <>
-                  <ul className="divide-y divide-border">
+                  <ul className="mt-2 divide-y divide-border">
                     {ordered.map((c) => (
                       <li key={c.value} className="flex items-baseline justify-between gap-4 py-3 text-base">
                         <span>{homeEntryCategoryName(c.value)}</span>
@@ -115,11 +123,12 @@ function CompletePage() {
               ) : (
                 <div className="h-40" aria-hidden="true" />
               )}
-            </div>
+            </section>
 
             {entry && (
               <EntryCheckout
                 entry={entry}
+                className="min-w-0 [grid-area:payment]"
                 fallback={
                   <Button asChild size="lg" className="mt-4 w-full">
                     <a href={checkoutUrl(entry.paidCount, entry.email)}>Pay US${total}</a>
@@ -127,7 +136,7 @@ function CompletePage() {
                 }
               />
             )}
-          </>
+          </div>
         )}
       </main>
 

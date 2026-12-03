@@ -7,12 +7,24 @@ import { loadStripe } from "@stripe/stripe-js/pure";
 import { Loader2, Lock, ShieldCheck } from "lucide-react";
 import { createEntryCheckout } from "@/lib/entry-checkout.functions";
 import type { SavedEntry } from "@/content/entry-categories";
+import { STRIPE_JS_URL } from "@/lib/stripe-js-url";
 
 const LOAD_TIMEOUT_MS = 10_000;
 type Phase = "loading" | "ready" | "failed";
 
+/**
+ * Starts fetching Stripe.js before the publishable key is known, so it loads alongside the session request.
+ * loadStripe later picks up this same script tag instead of adding its own.
+ */
+function startStripeJs() {
+  if (document.querySelector(`script[src="${STRIPE_JS_URL}"]`)) return;
+  const script = document.createElement("script");
+  script.src = STRIPE_JS_URL;
+  document.head.appendChild(script);
+}
+
 /** Payment card for /complete. `fallback` is the payment-link button shown if the embedded checkout cannot load. */
-export function EntryCheckout({ entry, fallback }: { entry: SavedEntry; fallback: ReactNode }) {
+export function EntryCheckout({ entry, fallback, className = "" }: { entry: SavedEntry; fallback: ReactNode; className?: string }) {
   const createCheckout = useServerFn(createEntryCheckout);
   const [phase, setPhase] = useState<Phase>("loading");
   const [session, setSession] = useState<{ stripe: Promise<Stripe | null>; clientSecret: string } | null>(null);
@@ -23,6 +35,7 @@ export function EntryCheckout({ entry, fallback }: { entry: SavedEntry; fallback
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    startStripeJs();
     createCheckout({ data: { email: entry.email, firstName: entry.firstName, categories: entry.categories } })
       .then((result) => {
         if (!result.ok) return setPhase("failed");
@@ -57,7 +70,7 @@ export function EntryCheckout({ entry, fallback }: { entry: SavedEntry; fallback
   const options = useMemo(() => (session ? { fetchClientSecret: () => Promise.resolve(session.clientSecret) } : null), [session]);
 
   return (
-    <section aria-labelledby="payment-heading" className="mt-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="payment-heading" className={`rounded-2xl border border-border bg-card p-5 sm:p-6 ${className}`}>
       <div className="flex items-center justify-between gap-4">
         <h2 id="payment-heading" className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Lock className="h-4 w-4" aria-hidden="true" />
