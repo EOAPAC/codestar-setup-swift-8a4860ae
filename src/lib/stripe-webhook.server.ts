@@ -41,8 +41,15 @@ export type Purchase =
   | { kind: "entry"; categories: number }
   | { kind: "extra"; label: "Winner's Feature" | "Winner's Feature + Award Package" | "Award Package" };
 
-export function classifyPurchase(link: string | null | undefined, amountCents: number): Purchase | null {
-  if (!link) return null;
+export const COMPLETE_SOURCE = "ea-complete";
+
+export function classifyPurchase(link: string | null | undefined, amountCents: number, metadata?: Record<string, unknown> | null): Purchase | null {
+  if (!link) {
+    // Embedded checkout on /complete has no payment link; the server that created it set these values.
+    if (metadata?.["source"] !== COMPLETE_SOURCE) return null;
+    const count = metadata["paid_count"];
+    return typeof count === "string" && /^[1-6]$/.test(count) ? { kind: "entry", categories: Number(count) } : null;
+  }
   const n = ENTRY_LINKS[link];
   if (n) return { kind: "entry", categories: n };
   if (link === FEATURE_LINK) return { kind: "extra", label: amountCents >= 119400 ? "Winner's Feature + Award Package" : "Winner's Feature" };

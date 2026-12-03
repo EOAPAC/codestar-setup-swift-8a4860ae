@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Current
+- [x] Homepage form: standout achievement is a required written answer sent in standout_achievement; 10 form tests pass and the browser flow blocks an empty answer.
+- [x] Removed New Business from the form, /complete, /categories (free card, two fee questions, description phrase) and /faq; /thank-you had nothing specific to it. Terms and /homepage-v2 left unchanged.
+- [ ] /complete embedded Stripe checkout: built with payment-link fallback (verified), webhook support for ea-complete sessions (tests pass) and the /thank-you session check. Embedded test payment still unverified: waiting on STRIPE_PUBLISHABLE_KEY, STRIPE_TEST_SECRET_KEY and STRIPE_TEST_PUBLISHABLE_KEY.
 - [x] Update the official homepage record to three statistics, stable trailing plus and stacked phone layout; five tests and five viewport checks pass, no console errors, and /homepage-v2 is unchanged.
 - [x] Reorder only the homepage entry steps to About you, Categories and Score yourself; specified homepage/FAQ copy updated, 28 tests passed, earlier-step error routing and real paid/free submissions verified, phone steps fit and console has no errors. No payment made; /complete, /homepage-v2, submission fields and payment links unchanged.
 - [x] Apply the uploaded three-step entry flow to `/` and `/complete`, including score fields, new display names and specified homepage/FAQ copy; 65 tests pass, real paid/free test submissions were accepted without charging, phone/desktop flows and payment handoff verified, and `/homepage-v2` plus `src/pages/ea-home` remain unchanged.

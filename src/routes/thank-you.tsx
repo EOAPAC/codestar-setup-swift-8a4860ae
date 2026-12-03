@@ -1,18 +1,31 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Check, ArrowLeft, Share2, Calendar, Mail, Trophy, User, TrendingUp } from "lucide-react";
 import markAsset from "@/assets/ea-mark.png.asset.json";
+import { getCheckoutStatus } from "@/lib/entry-checkout.functions";
 
 
 const thankYouSearchSchema = z.object({
   id: z.string().optional(),
   name: z.string().optional(),
   company: z.string().optional(),
+  session_id: z.string().optional(),
 });
 
 export const Route = createFileRoute("/thank-you")({
   validateSearch: thankYouSearchSchema,
+  loaderDeps: ({ search }) => ({ sessionId: search.session_id }),
+  loader: async ({ deps }) => {
+    // Without a recognisable session the page shows as it always has.
+    if (!deps.sessionId || !/^cs_(test|live)_[A-Za-z0-9]{8,250}$/.test(deps.sessionId)) return null;
+    const status = await getCheckoutStatus({ data: { sessionId: deps.sessionId } }).then((result) => result.status, () => "unknown" as const);
+    // An unfinished payment goes back to the payment page.
+    if (status === "open") throw redirect({ to: "/complete" });
+    return null;
+  },
+  errorComponent: ThankYouPage,
+  notFoundComponent: ThankYouPage,
   head: () => ({
     meta: [
       { title: "Thank You | Entry Received | Entrepreneur Awards" },

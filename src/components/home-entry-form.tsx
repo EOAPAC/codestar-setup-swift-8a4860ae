@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { submitHubSpotLead } from "@/lib/hubspot.functions";
 import { SAVED_ENTRY_KEY } from "@/content/entry-categories";
 import {
@@ -13,6 +14,8 @@ import {
   HOME_ENTRY_STEPS,
   HOME_INDUSTRIES,
   HOME_SCORE_QUESTIONS,
+  HOME_STANDOUT_MAX,
+  HOME_STANDOUT_QUESTION,
   homeEntrySubmission,
   restoreHomeEntryProgress,
   selectedHomeCategories,
@@ -38,6 +41,7 @@ function hasProgress(progress: HomeEntryProgress) {
     || progress.selected.length > 0
     || Object.values(progress.details).some(Boolean)
     || Object.values(progress.scores).some(Boolean)
+    || Boolean(progress.standout)
     || Boolean(progress.impactTitle);
 }
 
@@ -47,7 +51,6 @@ export function HomeEntryForm() {
   const [progress, setProgress] = useState(emptyHomeEntryProgress);
   const [loaded, setLoaded] = useState(false);
   const [restored, setRestored] = useState(false);
-  const [done, setDone] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
@@ -55,7 +58,7 @@ export function HomeEntryForm() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
-  const { step, details, selected, scores, impactTitle } = progress;
+  const { step, details, selected, scores, standout, impactTitle } = progress;
   const categories = selectedHomeCategories(selected);
   const stepName = HOME_ENTRY_STEPS[step] ?? HOME_ENTRY_STEPS[0];
 
@@ -72,24 +75,24 @@ export function HomeEntryForm() {
   }, []);
 
   useEffect(() => {
-    if (!loaded || done || !hasProgress(progress)) return;
+    if (!loaded || !hasProgress(progress)) return;
     try { localStorage.setItem(HOME_ENTRY_PROGRESS_KEY, JSON.stringify(progress)); } catch { /* Storage is optional. */ }
-  }, [progress, loaded, done]);
+  }, [progress, loaded]);
 
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
     sectionRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
     headingRef.current?.focus({ preventScroll: true });
-  }, [step, done]);
+  }, [step]);
 
   useEffect(() => {
     const footer = footerRef.current;
-    if (step !== 1 || done || !footer) return;
+    if (step !== 1 || !footer) return;
     const observer = new ResizeObserver(() => sectionRef.current?.style.setProperty("--test-footer-height", `${footer.getBoundingClientRect().height}px`));
     observer.observe(footer);
     return () => observer.disconnect();
-  }, [step, done]);
+  }, [step]);
 
   const go = (next: number) => {
     moved.current = true;
@@ -141,23 +144,14 @@ export function HomeEntryForm() {
       });
       if (!result.ok) throw new Error("Submission failed");
       try {
-        if (submission.destination) sessionStorage.setItem(SAVED_ENTRY_KEY, JSON.stringify(submission.saved));
+        sessionStorage.setItem(SAVED_ENTRY_KEY, JSON.stringify(submission.saved));
         localStorage.removeItem(HOME_ENTRY_PROGRESS_KEY);
       } catch { /* Storage is optional; submission and payment still work. */ }
-      if (submission.destination) {
-        window.location.assign(submission.destination);
-        return;
-      }
+      window.location.assign(submission.destination);
     } catch {
       setSubmissionError("Your entry could not be sent. Your answers are kept. Please try again.");
       setSubmitting(false);
-      return;
     }
-
-    setSubmitting(false);
-    moved.current = true;
-    setRestored(false);
-    setDone(true);
   };
 
   const error = (key: string) => errors[key] ? <p className="test-entry-error" id={`${uid}-${key}-error`} role="alert">{errors[key]}</p> : null;
@@ -182,25 +176,7 @@ export function HomeEntryForm() {
   );
 
   let card: React.ReactNode;
-  if (done) {
-    card = <div className="test-entry-confirmation">
-      <span className="test-entry-success"><Check aria-hidden="true" size={28} /></span>
-      <h3 className="test-entry-heading" ref={headingRef} tabIndex={-1}>Your entry is in</h3>
-      <p>Thanks, {details.firstName.trim()}. We've received your entry for New Business. There's nothing to pay.</p>
-      <div className="test-entry-next">
-        <h4>What happens next</h4>
-        <ol>
-          <li>A confirmation is on its way to {details.email}.</li>
-          <li>We check that your business started trading within the last three years and has paying customers, then assess your entry against our published criteria.</li>
-          <li>You'll hear from us within five business days, whether you're selected or not. If your business doesn't meet the New Business rule, we'll tell you in that reply.</li>
-        </ol>
-      </div>
-      <div className="test-entry-confirmation-links">
-        <Button variant="outline" className="test-entry-action" asChild><Link to="/winners">See this year's winners</Link></Button>
-        <Button variant="link" className="test-entry-edit" asChild><Link to="/criteria">Read the criteria</Link></Button>
-      </div>
-    </div>;
-  } else if (step === 1) {
+  if (step === 1) {
     card = <>
       {header("What would you like us to assess?", "Choose the category that best fits your strongest result. Each category you enter is assessed separately, and you'll receive a decision for each one.")}
       <fieldset><legend className="sr-only">Categories</legend>
@@ -244,7 +220,7 @@ export function HomeEntryForm() {
     </>;
   } else if (step === 2) {
     card = <>
-      {header("Score yourself", "Tap a number for each one. No long answers.")}
+      {header("Score yourself", "Tap a number for the first two, then a few sentences on your standout achievement.")}
       {HOME_SCORE_QUESTIONS.map((question) => <fieldset className="home-entry-score" key={question.id} aria-describedby={errors[question.id] ? `${uid}-${question.id}-error` : undefined}>
         <legend><span className="home-entry-score-name">{question.name}</span><span className="home-entry-score-question">{question.question}</span></legend>
         <div className="home-entry-score-buttons">
@@ -259,6 +235,15 @@ export function HomeEntryForm() {
         <div className="home-entry-score-ends" aria-hidden="true"><span>{question.left}</span><span>{question.right}</span></div>
         {error(question.id)}
       </fieldset>)}
+      <div className="home-entry-score home-entry-standout">
+        <label htmlFor={`${uid}-standout`}><span className="home-entry-score-name">{HOME_STANDOUT_QUESTION.name}</span><span className="home-entry-score-question">{HOME_STANDOUT_QUESTION.question}</span></label>
+        <Textarea id={`${uid}-standout`} rows={5} maxLength={HOME_STANDOUT_MAX} required value={standout} aria-invalid={Boolean(errors["standout"])} aria-describedby={errors["standout"] ? `${uid}-standout-hint ${uid}-standout-error` : `${uid}-standout-hint`} onChange={(event) => {
+          setProgress((previous) => ({ ...previous, standout: event.target.value }));
+          clearError("standout");
+        }} />
+        <p className="home-entry-standout-hint" id={`${uid}-standout-hint`}>{HOME_STANDOUT_QUESTION.hint}</p>
+        {error("standout")}
+      </div>
       {submissionError && <p className="test-entry-error home-entry-submission-error" role="alert">{submissionError}</p>}
       {footer("Complete my application", confirm, <>Next, we save your entry and show your price on a secure payment page. By submitting, you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</>)}
     </>;
@@ -288,12 +273,12 @@ export function HomeEntryForm() {
     </>;
   }
 
-  return <section id="submit" className={`test-entry home-entry${step === 1 && !done ? " test-entry-step-categories" : ""}`} ref={sectionRef}>
+  return <section id="submit" className={`test-entry home-entry${step === 1 ? " test-entry-step-categories" : ""}`} ref={sectionRef}>
     <div className="test-entry-column">
       <div className="test-entry-intro"><h2>Enter the 2026 Awards.</h2><p>Three short steps. We reply to every entry either way, within five business days.</p></div>
-      {!done && <div className="test-entry-progress" aria-label={`Step ${step + 1} of 3: ${stepName}`}><strong>Step {step + 1} of 3</strong> · {stepName}<div className="test-entry-bars" aria-hidden="true">{HOME_ENTRY_STEPS.map((name, index) => <span key={name} data-filled={index <= step} />)}</div></div>}
-      <div className="test-entry-card">{restored && !done && <div className="test-entry-welcome"><Check aria-hidden="true" />Welcome back. We kept your answers.</div>}{card}</div>
-      {step === 1 && !done && <div className="test-entry-benefits"><h4>Every winner gets</h4><ul>{WINNER_FILES.map((file) => <li key={file}><Check aria-hidden="true" />{file}</li>)}</ul><p>The same files for every category, with the title you won on them.</p></div>}
+      <div className="test-entry-progress" aria-label={`Step ${step + 1} of 3: ${stepName}`}><strong>Step {step + 1} of 3</strong> · {stepName}<div className="test-entry-bars" aria-hidden="true">{HOME_ENTRY_STEPS.map((name, index) => <span key={name} data-filled={index <= step} />)}</div></div>
+      <div className="test-entry-card">{restored && <div className="test-entry-welcome"><Check aria-hidden="true" />Welcome back. We kept your answers.</div>}{card}</div>
+      {step === 1 && <div className="test-entry-benefits"><h4>Every winner gets</h4><ul>{WINNER_FILES.map((file) => <li key={file}><Check aria-hidden="true" />{file}</li>)}</ul><p>The same files for every category, with the title you won on them.</p></div>}
     </div>
   </section>;
 }

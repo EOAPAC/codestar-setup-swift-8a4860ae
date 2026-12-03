@@ -4,14 +4,14 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { HeroSampleStack } from "@/components/hero-sample";
-import { MOCK_AWARDS, MOCK_PRICES, EMERGING_SAMPLE, type MockAward } from "@/content/awards-mock";
+import { MOCK_AWARDS, MOCK_PRICES, type MockAward } from "@/content/awards-mock";
 import markAsset from "@/assets/ea-mark-84.png.asset.json";
 import adamAsset from "@/assets/adam-pisk.jpg.asset.json";
 import awardAsset from "@/assets/hero-trophy.jpg.asset.json";
 import awardsCss from "../awards.css?url";
 
 const TITLE = "Award categories | Entrepreneur Awards";
-const DESCRIPTION = "Award categories for founders, from Entrepreneur of Distinction to Innovator and Impact Leader. US$129.90 per category, open all year, and free for early-stage founders.";
+const DESCRIPTION = "Award categories for founders, from Entrepreneur of Distinction to Innovator and Impact Leader. US$129.90 per category and open all year.";
 export const Route = createFileRoute("/categories")({
   head: () => ({ meta: [
     { title: TITLE }, { name: "description", content: DESCRIPTION },
@@ -25,9 +25,7 @@ const ICONS: Record<string, LucideIcon> = { sprout: Sprout, growth: TrendingUp, 
 const JUMPS = [["categories", "Categories"], ["win", "What you win"], ["extras", "Optional extras"], ["questions", "Questions about fees"]] as const;
 const QUESTIONS = [
   ["How much does a category cost?", "US$129.90 per category, paid once when you submit your entry. Nothing is recurring."],
-  ["Why is Emerging Founder free?", "Early-stage founders often have the least to spend on awards. We'd rather judge what they've built than their budget."],
   ["Is there a deadline?", "No. Entries are open all year, and each entry is judged as it comes in."],
-  ["Can I enter Emerging Founder and a paid category?", "Yes, in the same form. You only pay for the paid categories."],
   ["Does entering more categories improve my chances?", "No. Each category is judged on its own, so entering more gives you more categories to win, not better odds in any one of them."],
   ["Can I win more than one category?", "Yes. Each category is judged separately, so you can be selected in more than one."],
 ];
@@ -70,7 +68,6 @@ function MainAward({ award }: { award: MockAward }) {
 }
 function CategoriesPage() {
   const main = MOCK_AWARDS.find((award) => award.slug === "entrepreneur-of-distinction");
-  const emerging = MOCK_AWARDS.find((award) => award.slug === "emerging-founder");
   return <div className="awards-page min-h-screen antialiased">
     <SiteNav mobileMenu />
     <main>
@@ -91,12 +88,6 @@ function CategoriesPage() {
       </div></section>
       <section className="awards-section awards-container" id="win"><div className="awards-heading"><h2>What you win</h2><p className="awards-sub">Winners in every category get the same files, made with the title they won.</p></div>
         <div className="awards-samples">{SAMPLES.map((sample) => <figure key={sample.file} className={sample.wide ? "sample-wide" : undefined}><div className="sample-stage"><img src={`/winner-samples/${sample.file}`} alt={sample.alt} loading="lazy" decoding="async" className={sample.flat ? "awards-sample-flat" : undefined} /></div><figcaption>{sample.caption}</figcaption></figure>)}</div>
-      </section>
-      <section className="awards-section awards-container" id="free"><div className="awards-heading"><h2>Free for early-stage founders</h2></div>
-        {emerging && <article className="award-emerging"><img className="award-emerging-image" src={EMERGING_SAMPLE} alt="Sample square post for an Emerging Founder" loading="lazy" /><div>
-          <div className="award-main-head"><AwardIcon award={emerging} /><h3>Emerging Founder</h3><strong className="award-free">Free</strong></div><p className="award-description">{emerging.description}</p>
-          <p className="award-description">There’s no entry fee. We use the same judging criteria, and winners receive the same materials.</p><AwardFacts award={emerging} /><EntryButton award={emerging} />
-        </div></article>}
       </section>
       <section className="awards-section awards-container" id="extras"><div className="awards-heading"><h2>Optional ways to celebrate your win</h2><p className="awards-sub">Your winner files are already included. If you'd like a physical award or a published feature about your business, these are available separately once you've won.</p></div>
         <div className="awards-extras-grid">

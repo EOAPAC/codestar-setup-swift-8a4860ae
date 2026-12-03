@@ -59,7 +59,7 @@ function FAQPage() {
                     What are the Entrepreneur Awards?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    A recognition programme for founders and entrepreneurs, with a category for each kind of result: Business Growth, Innovation, Workplace Culture, Social or Environmental Impact, and New Business.
+                    A recognition programme for founders and entrepreneurs, with a category for each kind of result: Business Growth, Innovation, Workplace Culture, and Social or Environmental Impact.
                   </AccordionContent>
                 </AccordionItem>
 
@@ -68,7 +68,7 @@ function FAQPage() {
                     What does it cost to enter?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    US${ENTRY_FEE_AMOUNT} for each category you enter, paid once on the payment page after you complete the entry form. New Business is free if you're eligible. The fee covers review and administration. There is no shortlist fee, nothing recurring, and paying does not guarantee selection. The Winner's Feature and the Award Package are optional extras for winners and are not needed to win.
+                    US${ENTRY_FEE_AMOUNT} for each category you enter, paid once on the payment page after you complete the entry form. The fee covers review and administration. There is no shortlist fee, nothing recurring, and paying does not guarantee selection. The Winner's Feature and the Award Package are optional extras for winners and are not needed to win.
                   </AccordionContent>
                 </AccordionItem>
 
@@ -78,7 +78,7 @@ function FAQPage() {
                     Who can enter?
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    Any founder or entrepreneur can enter. Three categories have their own requirements: Business Growth needs at least two years of trading, Workplace Culture needs five or more staff, and New Business is for businesses that started trading in the last three years and have paying customers.
+                    Any founder or entrepreneur can enter. Two categories have their own requirements: Business Growth needs at least two years of trading, and Workplace Culture needs five or more staff.
                   </AccordionContent>
                 </AccordionItem>
 

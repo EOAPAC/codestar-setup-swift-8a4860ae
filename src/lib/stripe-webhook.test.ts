@@ -23,6 +23,18 @@ describe("stripe webhook", () => {
     assert.deepEqual(classifyPurchase("plink_1UGm5lGd5RmL1wBxwFxBc45A", 99700), { kind: "extra", label: "Winner's Feature" });
     assert.equal(classifyPurchase("plink_other", 1000), null);
   });
+  it("treats a /complete embedded checkout session as an entry", () => {
+    assert.deepEqual(classifyPurchase(null, 25980, { source: "ea-complete", paid_count: "2" }), { kind: "entry", categories: 2 });
+    assert.deepEqual(classifyPurchase(undefined, 77940, { source: "ea-complete", paid_count: "6" }), { kind: "entry", categories: 6 });
+  });
+  it("ignores a /complete session with a missing or invalid paid_count, or another source", () => {
+    for (const paid_count of [undefined, "", "0", "7", "2.5", "two", "-1", " 2"]) {
+      assert.equal(classifyPurchase(null, 25980, { source: "ea-complete", ...(paid_count === undefined ? {} : { paid_count }) }), null);
+    }
+    assert.equal(classifyPurchase(null, 25980, { source: "other", paid_count: "2" }), null);
+    assert.equal(classifyPurchase(null, 25980, null), null);
+    assert.equal(classifyPurchase(null, 25980), null);
+  });
   it("classifies refunds by amount", () => {
     assert.equal(classifyRefund(25980), "entry");
     assert.equal(classifyRefund(19700), "extra");

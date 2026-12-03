@@ -20,14 +20,15 @@ function completeProgress() {
     profile: "example.com",
     industry: "Technology and software",
   };
-  progress.scores = { originality: 2, traction: 4, standout: 5 };
+  progress.scores = { originality: 2, traction: 4 };
+  progress.standout = "We signed our first national customer while the team was three people.";
   return progress;
 }
 
 describe("homepage three-step entry", () => {
-  it("offers exactly five display categories with unchanged HubSpot values", () => {
-    assert.deepEqual(HOME_ENTRY_CATEGORIES.map((category) => category.name), ["Business Growth", "Innovation", "Workplace Culture", "Social or Environmental Impact", "New Business"]);
-    assert.deepEqual(HOME_ENTRY_CATEGORIES.map((category) => category.value), ["high-growth-founder", "innovator", "employer-of-choice", "impact-leader", "emerging-founder"]);
+  it("offers exactly four display categories, without New Business with unchanged HubSpot values", () => {
+    assert.deepEqual(HOME_ENTRY_CATEGORIES.map((category) => category.name), ["Business Growth", "Innovation", "Workplace Culture", "Social or Environmental Impact"]);
+    assert.deepEqual(HOME_ENTRY_CATEGORIES.map((category) => category.value), ["high-growth-founder", "innovator", "employer-of-choice", "impact-leader"]);
     assert.equal(HOME_ENTRY_CATEGORIES.find((category) => category.id === "workplace")?.title, "Workplace Culture Award");
     assert.equal(HOME_ENTRY_PROGRESS_KEY, "ea-final-entry-v2");
   });
@@ -54,33 +55,37 @@ describe("homepage three-step entry", () => {
   it("requires at least one category on step two", () => {
     const progress = completeProgress();
     assert.deepEqual(validateHomeEntryStep(progress, 1), { categories: "Select a category to continue." });
-    progress.selected = ["new"];
+    progress.selected = ["innovation"];
     assert.deepEqual(validateHomeEntryStep(progress, 1), {});
   });
 
-  it("requires a numeric score from 1 to 5 for every question", () => {
+  it("requires a 1 to 5 score for Originality and Traction and a written standout answer", () => {
     const progress = completeProgress();
-    progress.scores = { originality: 0, traction: 4, standout: 0 };
-    assert.deepEqual(validateHomeEntryStep(progress, 2), { originality: "Choose a score to continue.", standout: "Choose a score to continue." });
-    progress.scores = { originality: 1, traction: 4, standout: 5 };
+    progress.scores = { originality: 0, traction: 4 };
+    progress.standout = "   ";
+    assert.deepEqual(validateHomeEntryStep(progress, 2), { originality: "Choose a score to continue.", standout: "Add a few sentences to continue." });
+    progress.scores = { originality: 1, traction: 4 };
+    progress.standout = "We rebuilt the product in six weeks.";
     assert.deepEqual(validateHomeEntryStep(progress, 2), {});
   });
 
-  it("sends scores and new category text while removing all written answers", () => {
+  it("sends two scores and the written standout answer, without a standout score", () => {
     const progress = completeProgress();
-    progress.selected = ["new", "workplace", "growth"];
+    progress.selected = ["workplace", "growth"];
     const submission = homeEntrySubmission(progress);
     const fields = Object.fromEntries(submission.fields.map(({ name, value }) => [name, value]));
-    assert.equal(fields["ea_categories"], "high-growth-founder;employer-of-choice;emerging-founder");
-    assert.equal(fields["ea_categories_text"], "Business Growth, Workplace Culture, New Business");
+    assert.equal(fields["ea_categories"], "high-growth-founder;employer-of-choice");
+    assert.equal(fields["ea_categories_text"], "Business Growth, Workplace Culture");
     assert.equal(fields["ea_score_originality"], "2");
     assert.equal(fields["ea_score_traction"], "4");
-    assert.equal(fields["ea_score_standout"], "5");
+    assert.equal(fields["standout_achievement"], "We signed our first national customer while the team was three people.");
+    assert.equal("ea_score_standout" in fields, false);
+    assert.equal(submission.saved.paidCount, 2);
     assert.equal(fields["ea_payment_status"], "Awaiting payment");
     assert.equal(fields["ea_amount_due"], "259.80");
     assert.equal(fields["linkedin_or_profile_url"], "https://example.com");
     assert.equal(submission.destination, "/complete");
-    for (const name of ["what_do_you_do", "standout_achievement", "why_exceptional", "ea_category_answers", "ea_answer_high_growth_founder", "ea_answer_employer_of_choice", "ea_answer_emerging_founder"]) {
+    for (const name of ["what_do_you_do", "why_exceptional", "ea_category_answers", "ea_answer_high_growth_founder", "ea_answer_employer_of_choice", "ea_answer_emerging_founder"]) {
       assert.equal(name in fields, false, `${name} must not be sent`);
     }
   });
@@ -93,18 +98,6 @@ describe("homepage three-step entry", () => {
     assert.equal(fields["ea_answer_impact_leader"], "Environmental Impact Award");
   });
 
-  it("keeps New Business-only entries in the form without payment status", () => {
-    const progress = completeProgress();
-    progress.selected = ["new"];
-    const submission = homeEntrySubmission(progress);
-    const fields = Object.fromEntries(submission.fields.map(({ name, value }) => [name, value]));
-    assert.equal(fields["ea_categories_text"], "New Business");
-    assert.equal(fields["ea_entry_type"], "free_only");
-    assert.equal("ea_payment_status" in fields, false);
-    assert.equal("ea_amount_due_text" in fields, false);
-    assert.equal(submission.destination, "");
-  });
-
   it("restores scores and removes retired categories from saved progress", () => {
     const progress = completeProgress();
     progress.step = 9;
@@ -114,7 +107,10 @@ describe("homepage three-step entry", () => {
     assert.ok(restored);
     assert.equal(restored.step, 2);
     assert.deepEqual(restored.selected, ["workplace"]);
-    assert.deepEqual(restored.scores, { originality: 2, traction: 4, standout: 5 });
+    assert.deepEqual(restored.scores, { originality: 2, traction: 4 });
+    assert.equal(restored.standout, progress.standout);
+    assert.equal(restoreHomeEntryProgress(JSON.stringify({ ...progress, standout: "x".repeat(1200) }))?.standout.length, 1000);
+    assert.deepEqual(restoreHomeEntryProgress(JSON.stringify({ ...progress, selected: ["new"] }))?.selected, []);
   });
 
   it("uses the new category names on the payment page", () => {
@@ -122,6 +118,5 @@ describe("homepage three-step entry", () => {
     assert.equal(homeEntryCategoryName("innovator"), "Innovation");
     assert.equal(homeEntryCategoryName("employer-of-choice"), "Workplace Culture");
     assert.equal(homeEntryCategoryName("impact-leader"), "Social or Environmental Impact");
-    assert.equal(homeEntryCategoryName("emerging-founder"), "New Business");
   });
 });

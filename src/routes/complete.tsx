@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { Lock, FileCheck } from "lucide-react";
+import { FileCheck } from "lucide-react";
+import { EntryCheckout } from "@/components/entry-checkout";
 import { SAVED_ENTRY_KEY, amountDue, checkoutUrl, orderCategories, paidCount, type SavedEntry } from "@/content/entry-categories";
 import { homeEntryCategoryName } from "@/content/home-entry";
 
@@ -53,7 +54,8 @@ function CompletePage() {
   useEffect(() => setEntry(readSavedEntry()), []);
 
   const missing = entry === null || (entry !== undefined && entry.paidCount === 0);
-  const ordered = entry ? orderCategories(entry.categories) : [];
+  // Only paid categories have a price row; the total and the checkout are built from the same count.
+  const ordered = entry ? orderCategories(entry.categories).filter((c) => !c.free) : [];
   const total = entry ? amountDue(entry.paidCount) : "";
 
   return (
@@ -76,7 +78,7 @@ function CompletePage() {
             </>
           ) : (
             entry && <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
-              Thanks, {entry.firstName}. Your entry is saved. Here is your price: pay below to send it to the panel.
+              Thanks, {entry.firstName}. Your entry is saved. Pay below to send it to the panel.
             </p>
           )}
         </div>
@@ -103,28 +105,28 @@ function CompletePage() {
                   <ul className="divide-y divide-border">
                     {ordered.map((c) => (
                       <li key={c.value} className="flex items-baseline justify-between gap-4 py-3 text-base">
-                        <span>
-                          {homeEntryCategoryName(c.value)}
-                          {c.value === "emerging-founder" && <span className="mt-1 block text-xs font-normal text-muted-foreground">Free if you started trading within the last three years.</span>}
-                        </span>
-                        <span className="font-medium">{c.free ? "Free" : "US$129.90"}</span>
+                        <span>{homeEntryCategoryName(c.value)}</span>
+                        <span className="font-medium">US$129.90</span>
                       </li>
                     ))}
                   </ul>
                   <p className="mt-4 border-t border-border pt-4 text-right text-lg font-semibold">Total: US${total}</p>
-                  <Button asChild size="lg" className="mt-6 w-full">
-                    <a href={checkoutUrl(entry.paidCount, entry.email)}>Pay US${total}</a>
-                  </Button>
                 </>
               ) : (
                 <div className="h-40" aria-hidden="true" />
               )}
             </div>
 
-            <p className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-              <Lock className="h-3 w-3" />
-              Secure payment. You'll receive confirmation once your entry is complete.
-            </p>
+            {entry && (
+              <EntryCheckout
+                entry={entry}
+                fallback={
+                  <Button asChild size="lg" className="mt-4 w-full">
+                    <a href={checkoutUrl(entry.paidCount, entry.email)}>Pay US${total}</a>
+                  </Button>
+                }
+              />
+            )}
           </>
         )}
       </main>
