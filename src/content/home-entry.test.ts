@@ -19,6 +19,7 @@ function completeProgress() {
     company: "Example Co",
     profile: "example.com",
     industry: "Technology and software",
+    industryOther: "",
   };
   progress.scores = { originality: 2, traction: 4 };
   progress.standout = "We signed our first national customer while the team was three people.";
@@ -50,6 +51,28 @@ describe("homepage three-step entry", () => {
     complete.details.email = "invalid";
     complete.details.profile = "has spaces.com";
     assert.deepEqual(Object.keys(validateHomeEntryStep(complete, 0)), ["email", "profile"]);
+  });
+
+  it("requires a typed industry only while Other is chosen, and sends it in ea_industry_other", () => {
+    const progress = completeProgress();
+    progress.selected = ["innovation"];
+    const value = (name: string) => homeEntrySubmission(progress).fields.find((field) => field.name === name)?.value;
+    assert.equal(value("ea_industry_other"), undefined);
+
+    progress.details.industry = "Other";
+    assert.deepEqual(validateHomeEntryStep(progress, 0), { industryOther: "Enter your industry." });
+    progress.details.industryOther = "   ";
+    assert.deepEqual(validateHomeEntryStep(progress, 0), { industryOther: "Enter your industry." });
+    progress.details.industryOther = " Veterinary clinics ";
+    assert.deepEqual(validateHomeEntryStep(progress, 0), {});
+    assert.equal(value("ea_industry"), "other");
+    assert.equal(value("ea_industry_other"), "Veterinary clinics");
+    assert.equal(restoreHomeEntryProgress(JSON.stringify(progress))?.details.industryOther, " Veterinary clinics ");
+
+    // A leftover typed industry never travels with another industry.
+    progress.details.industry = "Technology and software";
+    assert.equal(value("ea_industry_other"), undefined);
+    assert.equal(restoreHomeEntryProgress(JSON.stringify(progress))?.details.industryOther, "");
   });
 
   it("requires at least one category on step two", () => {

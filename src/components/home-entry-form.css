@@ -28,3 +28,5 @@
   .home-entry-score-ends { gap: 10px; font-size: 12px; }
   .home-entry-submission-error { padding: 0 20px 22px; }
 }
+/* Sits inside the Industry cell so it keeps that cell's width at every screen size. */
+.home-entry-industry-other { margin-top: 16px; }

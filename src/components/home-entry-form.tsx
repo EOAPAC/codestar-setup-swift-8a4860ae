@@ -17,6 +17,8 @@ import {
   HOME_STANDOUT_MAX,
   HOME_STANDOUT_QUESTION,
   homeEntrySubmission,
+  HOME_INDUSTRY_OTHER,
+  HOME_INDUSTRY_OTHER_MAX,
   restoreHomeEntryProgress,
   selectedHomeCategories,
   toggleHomeCategory,
@@ -262,11 +264,22 @@ export function HomeEntryForm() {
         <div className="test-entry-field">
           <label htmlFor={`${uid}-industry`}>Industry <span aria-hidden="true">*</span></label>
           <select {...inputProps("industry")} required value={details.industry} onChange={(event) => {
-            setProgress((previous) => ({ ...previous, details: { ...previous.details, industry: event.target.value } }));
+            const industry = event.target.value;
+            // Leaving "Other" hides the typed industry, so it is cleared with it.
+            setProgress((previous) => ({ ...previous, details: { ...previous.details, industry, industryOther: industry === HOME_INDUSTRY_OTHER ? previous.details.industryOther : "" } }));
             clearError("industry");
+            clearError("industryOther");
           }}><option value="" disabled>Choose your industry</option>{HOME_INDUSTRIES.map((industry) => <option key={industry} value={industry}>{industry}</option>)}</select>
           <p className="test-entry-industry-help">The judges use your industry as context.</p>
           {error("industry")}
+          {details.industry === HOME_INDUSTRY_OTHER && <div className="home-entry-industry-other">
+            <label htmlFor={`${uid}-industryOther`}>Your industry <span aria-hidden="true">*</span></label>
+            <Input {...inputProps("industryOther")} type="text" required maxLength={HOME_INDUSTRY_OTHER_MAX} placeholder="e.g. Veterinary clinics" value={details.industryOther} onChange={(event) => {
+              setProgress((previous) => ({ ...previous, details: { ...previous.details, industryOther: event.target.value } }));
+              clearError("industryOther");
+            }} />
+            {error("industryOther")}
+          </div>}
         </div>
       </div>
       {footer("Continue to categories", next)}

@@ -13,7 +13,9 @@ export const HOME_ENTRY_CATEGORIES = [
 export type HomeCategoryId = (typeof HOME_ENTRY_CATEGORIES)[number]["id"];
 export type HomeScoreId = "originality" | "traction";
 export const HOME_STANDOUT_MAX = 1000;
-export type HomeEntryDetails = { firstName: string; lastName: string; email: string; company: string; profile: string; industry: string };
+export const HOME_INDUSTRY_OTHER = "Other";
+export const HOME_INDUSTRY_OTHER_MAX = 100;
+export type HomeEntryDetails = { firstName: string; lastName: string; email: string; company: string; profile: string; industry: string; industryOther: string };
 export type HomeEntryProgress = {
   step: number;
   details: HomeEntryDetails;
@@ -45,7 +47,7 @@ export const HOME_INDUSTRIES = INDUSTRIES.map((industry) => industry.label);
 export function emptyHomeEntryProgress(): HomeEntryProgress {
   return {
     step: 0,
-    details: { firstName: "", lastName: "", email: "", company: "", profile: "", industry: "" },
+    details: { firstName: "", lastName: "", email: "", company: "", profile: "", industry: "", industryOther: "" },
     selected: [],
     scores: { originality: 0, traction: 0 },
     standout: "",
@@ -90,6 +92,7 @@ export function validateHomeEntryStep(progress: HomeEntryProgress, step: number)
     for (const [key, label] of Object.entries(labels)) {
       if (!progress.details[key as keyof HomeEntryDetails].trim()) errors[key] = `Enter ${label}.`;
     }
+    if (progress.details.industry === HOME_INDUSTRY_OTHER && !progress.details.industryOther.trim()) errors["industryOther"] = "Enter your industry.";
     if (progress.details.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(progress.details.email.trim())) {
       errors["email"] = "Enter an email address such as name@company.com.";
     }
@@ -111,6 +114,8 @@ export function restoreHomeEntryProgress(raw: string): HomeEntryProgress | null 
     for (const key of Object.keys(progress.details) as (keyof HomeEntryDetails)[]) {
       if (typeof details[key] === "string") progress.details[key] = details[key];
     }
+    // The typed industry only belongs to an "Other" choice.
+    progress.details.industryOther = progress.details.industry === HOME_INDUSTRY_OTHER ? progress.details.industryOther.slice(0, HOME_INDUSTRY_OTHER_MAX) : "";
     progress.selected = selectedHomeCategories(source["selected"].filter((value): value is string => typeof value === "string")).map((category) => category.id);
     if (source["scores"] && typeof source["scores"] === "object") {
       const scores = source["scores"] as Record<string, unknown>;
@@ -144,6 +149,7 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
   add("0-2/name", progress.details.company);
   add("linkedin_or_profile_url", normalizeProfileUrl(progress.details.profile));
   add("ea_industry", INDUSTRIES.find((industry) => industry.label === progress.details.industry)?.value ?? "other");
+  if (progress.details.industry === HOME_INDUSTRY_OTHER) add("ea_industry_other", progress.details.industryOther.slice(0, HOME_INDUSTRY_OTHER_MAX));
   add("ea_categories", ordered.map((category) => category.value).join(";"));
   for (const question of HOME_SCORE_QUESTIONS) add(`ea_score_${question.id}`, String(progress.scores[question.id]));
   add("standout_achievement", progress.standout.slice(0, HOME_STANDOUT_MAX));
