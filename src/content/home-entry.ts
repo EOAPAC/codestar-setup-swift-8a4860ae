@@ -1,8 +1,7 @@
-import { emptyCriteriaScores, emptyQuickFacts, PANEL_NOTE_MAX_LENGTH, restoreCriteriaScores, restoreQuickFacts, validateCriteriaScores, validateQuickFacts, validateStandoutAchievement, type CriteriaScores, type QuickFacts } from "./quick-facts";
 import { hiddenEntryFields, INDUSTRIES, normalizeProfileUrl, orderCategories, paidCount, type SavedEntry } from "./entry-categories";
 
-export const HOME_ENTRY_PROGRESS_KEY = "ea-final-entry-v3";
-export const HOME_ENTRY_STEPS = ["About you", "Categories", "Quick facts"] as const;
+export const HOME_ENTRY_PROGRESS_KEY = "ea-final-entry-v2";
+export const HOME_ENTRY_STEPS = ["About you", "Categories", "Score yourself"] as const;
 
 export const HOME_ENTRY_CATEGORIES = [
   { id: "growth", value: "high-growth-founder", name: "Business Growth", title: "Business Growth Award", description: "Measurably larger than a year ago. At least two years of trading.", desktopDescription: "Measurably larger than a year ago, with at least two years of trading." },
@@ -13,17 +12,27 @@ export const HOME_ENTRY_CATEGORIES = [
 ] as const;
 
 export type HomeCategoryId = (typeof HOME_ENTRY_CATEGORIES)[number]["id"];
+export type HomeScoreId = "originality" | "traction" | "standout";
 export type HomeEntryDetails = { firstName: string; lastName: string; email: string; company: string; profile: string; industry: string };
 export type HomeEntryProgress = {
   step: number;
   details: HomeEntryDetails;
   selected: HomeCategoryId[];
-  quickFacts: QuickFacts;
-  scores: CriteriaScores;
-  standoutAchievement: string;
-  standoutResult: string;
+  scores: Record<HomeScoreId, number>;
   impactTitle: string;
 };
+
+export const HOME_SCORE_QUESTIONS: ReadonlyArray<{
+  id: HomeScoreId;
+  name: string;
+  question: string;
+  left: string;
+  right: string;
+}> = [
+  { id: "originality", name: "Originality", question: "How different is your approach from others in your field?", left: "Much the same", right: "Nothing else like it" },
+  { id: "traction", name: "Traction", question: "How much real progress can you show from the last 12 months?", left: "Early signs", right: "Clear, measurable results" },
+  { id: "standout", name: "A standout achievement", question: "How hard was the one thing you're proudest of?", left: "Fairly routine", right: "Most people would call it hard" },
+];
 
 export const HOME_INDUSTRIES = INDUSTRIES.map((industry) => industry.label);
 
@@ -32,10 +41,7 @@ export function emptyHomeEntryProgress(): HomeEntryProgress {
     step: 0,
     details: { firstName: "", lastName: "", email: "", company: "", profile: "", industry: "" },
     selected: [],
-    quickFacts: emptyQuickFacts(),
-    scores: emptyCriteriaScores(),
-    standoutAchievement: "",
-    standoutResult: "",
+    scores: { originality: 0, traction: 0, standout: 0 },
     impactTitle: "",
   };
 }
@@ -66,7 +72,10 @@ export function validateHomeEntryStep(progress: HomeEntryProgress, step: number)
     }
   }
   if (step === 2) {
-    Object.assign(errors, validateQuickFacts(progress.quickFacts), validateCriteriaScores(progress.scores), validateStandoutAchievement(progress.standoutAchievement));
+    for (const question of HOME_SCORE_QUESTIONS) {
+      const score = progress.scores[question.id];
+      if (!Number.isInteger(score) || score < 1 || score > 5) errors[question.id] = "Choose a score to continue.";
+    }
   }
   if (step === 0) {
     const labels = { firstName: "your first name", lastName: "your last name", email: "your email address", profile: "your LinkedIn profile or website", industry: "your industry" };
@@ -95,10 +104,13 @@ export function restoreHomeEntryProgress(raw: string): HomeEntryProgress | null 
       if (typeof details[key] === "string") progress.details[key] = details[key];
     }
     progress.selected = selectedHomeCategories(source["selected"].filter((value): value is string => typeof value === "string")).map((category) => category.id);
-    progress.quickFacts = restoreQuickFacts(source["quickFacts"]);
-    progress.scores = restoreCriteriaScores(source["scores"]);
-    if (typeof source["standoutAchievement"] === "string") progress.standoutAchievement = source["standoutAchievement"].slice(0, PANEL_NOTE_MAX_LENGTH);
-    if (typeof source["standoutResult"] === "string") progress.standoutResult = source["standoutResult"].slice(0, PANEL_NOTE_MAX_LENGTH);
+    if (source["scores"] && typeof source["scores"] === "object") {
+      const scores = source["scores"] as Record<string, unknown>;
+      for (const question of HOME_SCORE_QUESTIONS) {
+        const score = scores[question.id];
+        if (typeof score === "number" && Number.isInteger(score) && score >= 1 && score <= 5) progress.scores[question.id] = score;
+      }
+    }
     if (typeof source["step"] === "number" && Number.isInteger(source["step"])) progress.step = Math.min(2, Math.max(0, source["step"]));
     if (["Social Impact Award", "Environmental Impact Award"].includes(String(source["impactTitle"]))) progress.impactTitle = String(source["impactTitle"]);
     return progress;
@@ -124,6 +136,7 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
   add("linkedin_or_profile_url", normalizeProfileUrl(progress.details.profile));
   add("ea_industry", INDUSTRIES.find((industry) => industry.label === progress.details.industry)?.value ?? "other");
   add("ea_categories", ordered.map((category) => category.value).join(";"));
+  for (const question of HOME_SCORE_QUESTIONS) add(`ea_score_${question.id}`, String(progress.scores[question.id]));
   if (progress.selected.includes("impact")) add("ea_answer_impact_leader", progress.impactTitle);
 
   const hidden = hiddenEntryFields(selected);
@@ -131,18 +144,11 @@ export function homeEntrySubmission(progress: HomeEntryProgress) {
   for (const [name, value] of Object.entries(hidden)) fields.push({ name, value });
 
   const count = paidCount(selected);
-  const saved: SavedEntry & { quickFacts: QuickFacts; scores: CriteriaScores; standoutAchievement: string; impactTitle: string; standoutResult: string } = {
+  const saved: SavedEntry = {
     firstName: progress.details.firstName.trim(),
-    lastName: progress.details.lastName.trim(),
-    company: progress.details.company.trim(),
     email: progress.details.email.trim(),
     categories: selected,
     paidCount: count,
-    quickFacts: restoreQuickFacts(progress.quickFacts),
-    scores: restoreCriteriaScores(progress.scores),
-    standoutAchievement: progress.standoutAchievement.trim().slice(0, PANEL_NOTE_MAX_LENGTH),
-    impactTitle: progress.impactTitle,
-    standoutResult: progress.standoutResult.slice(0, PANEL_NOTE_MAX_LENGTH),
   };
-  return { fields, saved, destination: count ? "/complete" : "/thank-you" };
+  return { fields, saved, destination: count ? "/complete" : "" };
 }

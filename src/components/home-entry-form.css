@@ -25,34 +25,3 @@
   .home-entry-score-ends { gap: 10px; font-size: 12px; }
   .home-entry-submission-error { padding: 0 20px 22px; }
 }
-
-.home-entry-fact-block { padding: 0 36px 28px; }
-.home-entry-fact { min-width: 0; border: 0; margin: 0; padding: 0; }
-.home-entry-fact legend { padding: 0; width: 100%; }
-.home-entry-fact-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
-.home-entry-team-buttons { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.home-entry-fact-buttons label > span { padding: 10px 8px; font-size: 14px; text-align: center; line-height: 1.4; overflow-wrap: anywhere; height: 100%; }
-.home-entry-criteria-buttons { margin-top: 14px; }
-.home-entry .test-entry-field.home-entry-standout label { margin-bottom: 0; font-size: 16px; font-weight: 700; line-height: 1.5; }
-.home-entry-standout textarea { margin-top: 14px; }
-.home-entry-score-intro { margin: 0 36px 22px; padding-top: 26px; border-top: 1px solid var(--border); }
-.home-entry-score-intro h4 { font-size: 16px; font-weight: 700; line-height: 1.5; }
-.home-entry-score-intro p { margin-top: 5px; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
-.home-entry-category-fact { margin-top: 16px; padding: 18px; border-radius: 6px; background: var(--test-selected); animation: home-fact-in 180ms ease-out; }
-.home-entry-fact-category { color: var(--primary); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
-.home-entry-category-fact > p:last-child { font-size: 14px; line-height: 1.6; }
-.home-entry-notice { margin-top: 12px; padding: 12px 14px; border-radius: 6px; background: var(--entry-notice-background); color: var(--entry-notice-foreground); font-size: 14px; line-height: 1.6; }
-/* The shared form bolds labels above long-answer boxes; this optional box keeps the regular label weight. */
-.home-entry .test-entry-field:has(textarea) label { font-weight: 500; margin-bottom: 4px; }
-/* Compact page sizing fixes long-answer boxes at a shorter height; this box stays five lines tall. */
-.home-entry .test-entry-field textarea.home-entry-panel-note { height: auto; min-height: 138px; }
-.home-entry-panel-help { color: var(--muted-foreground); font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
-.home-entry-counter { text-align: right; color: var(--muted-foreground); font-size: 12px; margin-top: 6px; }
-@keyframes home-fact-in { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 639px) {
-  .home-entry-fact-block { padding: 0 20px 26px; }
-  .home-entry-score-intro { margin: 0 20px 20px; padding-top: 24px; }
-  .home-entry-fact-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-entry-category-fact { padding: 14px; }
-}
-@media (prefers-reduced-motion: reduce) { .home-entry-category-fact { animation: none; } }
